@@ -56,24 +56,32 @@
         .tutorial-wrap { margin-top: 12px; width: 100%; border-top: 1px solid rgba(194,160,70,0.3); padding-top: 10px; }
         #tutorialCanvas { width: 100%; height: 100px; display: block; }
 
-        /* Shuffle & Recall (Level 02 — Lebih Luwes & Rapi) */
+        /* Shuffle & Recall (Level 02) */
         #recallSection { display: none; width: 100%; }
         .recall-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-bottom: 12px; padding: 8px; background: rgba(12,12,16,0.78); border: 1px solid rgba(194,160,70,0.28); border-radius: 6px; }
         .timer-pill { border: 1px solid rgba(194,160,70,0.45); padding: 5px 10px; font-size: 0.75rem; border-radius: 4px; background: rgba(6,6,9,0.9); }
         .deck-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; margin-bottom: 12px; }
-        .card-tile { background: linear-gradient(160deg, #faf5e8, #e6dcc3); color: #151515; border: 1px solid rgba(212,175,55,0.65); border-radius: 6px; padding: 5px 3px; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; box-shadow: 0 3px 8px rgba(0,0,0,0.45); }
+        .card-tile { background: linear-gradient(160deg, #faf5e8, #e6dcc3); color: #151515; border: 1px solid rgba(212,175,55,0.65); border-radius: 6px; padding: 14px 3px 4px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; box-shadow: 0 3px 8px rgba(0,0,0,0.45); overflow: hidden; }
         .card-tile.red { color: #b91c1c; }
-        .card-tile.empty { background: rgba(14,14,19,0.85); color: #9c8852; border: 1px dashed rgba(194,160,70,0.45); box-shadow: none; }
+        .card-tile.empty { background: rgba(14,14,19,0.85); color: #9c8852; border: 1px dashed rgba(194,160,70,0.45); box-shadow: none; padding: 5px 3px; }
         .card-tile.active-slot { outline: 2px solid #1eff6e; transform: translateY(-2px); }
-        .card-tile .pos { font-size: 0.54rem; opacity: 0.72; position: absolute; top: 2px; left: 4px; }
-        .card-tile .face { font-size: 0.86rem; font-weight: bold; margin-top: 6px; }
+        .card-tile .pos { font-size: 0.54rem; opacity: 0.85; position: absolute; top: 2px; left: 4px; z-index: 2; background: rgba(0,0,0,0.65); color: #f6eed6; padding: 0 3px; border-radius: 3px; }
+        .card-tile .face { font-size: 0.86rem; font-weight: bold; }
 
         .picker-box { width: 100%; background: rgba(10,10,14,0.88); border: 1px solid rgba(194,160,70,0.35); padding: 9px; border-radius: 6px; margin-bottom: 12px; }
         .picker-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; margin-bottom: 7px; }
         .picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-        .pick-chip { background: #17171d; color: #f4efe2; border: 1px solid rgba(194,160,70,0.35); padding: 5px 2px; font-size: 0.7rem; cursor: pointer; border-radius: 4px; }
+        .pick-chip { background: #17171d; color: #f4efe2; border: 1px solid rgba(194,160,70,0.35); padding: 3px 2px; min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; cursor: pointer; border-radius: 4px; overflow: hidden; }
         .pick-chip.red { color: #ff7a7a; }
         .pick-chip.used { opacity: 0.25; }
+
+        .card-tile img.card-svg,
+        .pick-chip img.card-svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
 
         /* Navigasi Bawah Rapi */
         .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 320px; margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(194,160,70,0.22); }
@@ -153,6 +161,46 @@
             document.body.classList.toggle('app-blur', document.hidden);
         });
 
+        /* Background Rune Particles */
+        (() => {
+            const canvas = document.getElementById('runeCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const glyphs = ["ᚠ", "ᚦ", "ᚨ", "ᚱ", "Ω", "Ψ", "Δ", "Φ"];
+            let drops = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const cols = Math.max(8, Math.floor(canvas.width / 36));
+                drops = Array.from({ length: cols }, () => ({
+                    y: Math.random() * canvas.height,
+                    speed: 0.35 + Math.random() * 0.75,
+                    glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+                    alpha: 0.1 + Math.random() * 0.22
+                }));
+            }
+
+            function tick() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.font = '14px "Share Tech Mono", monospace';
+                drops.forEach(d => {
+                    ctx.fillStyle = `rgba(194,160,70,${d.alpha})`;
+                    ctx.fillText(d.glyph, drops.indexOf(d) * 36 + 8, d.y);
+                    d.y += d.speed;
+                    if (d.y > canvas.height + 24) {
+                        d.y = -20;
+                        d.glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+                    }
+                });
+                requestAnimationFrame(tick);
+            }
+
+            resize();
+            window.addEventListener('resize', resize);
+            tick();
+        })();
+
         const orbitSymbols = ["ᚠ", "ᚦ", "ᚨ", "ᚱ", "Ω", "Ψ", "Δ", "Φ", "Σ", "Θ", "𐤀", "𐤃"];
         const runeOrbit = document.getElementById('runeOrbit');
         orbitSymbols.forEach((sym, i) => {
@@ -216,6 +264,14 @@
         let maxUnlockedIndex = 0;
         const solvedLevels = new Set();
         let currentCanvases = [];
+
+        function triggerShake(cls) {
+            const chamber = document.getElementById('chamber');
+            if (!chamber) return;
+            chamber.classList.remove('shake-error', 'shake-success');
+            void chamber.offsetWidth;
+            chamber.classList.add(cls);
+        }
 
         function updateNavButtons() {
             const prevBtn = document.getElementById('prevBtn');
@@ -291,202 +347,247 @@
             recallSec.style.display = lvl.type === 'recall' ? 'block' : 'none';
 
             const grid = document.getElementById('threadGrid');
-            grid.innerHTML = ''; currentCanvases = [];
+            grid.innerHTML = '';
+            currentCanvases = [];
 
             if (lvl.type === 'thread') {
                 const c0 = document.createElement('canvas');
-                const fCell = document.createElement('div'); fCell.className = 'node-step target'; fCell.appendChild(c0); grid.appendChild(fCell);
-                currentCanvases.push({ canvas: c0, text: solvedLevels.has(index) ? lvl.targetAnswer : '?', isBig: true });
+                const fCell = document.createElement('div');
+                fCell.className = 'node-step target';
+                fCell.appendChild(c0);
+                grid.appendChild(fCell);
+                currentCanvases.push({
+                    canvas: c0,
+                    text: solvedLevels.has(index) ? lvl.targetAnswer : '?',
+                    isBig: true
+                });
 
                 threadSteps.forEach((s, i) => {
                     const row = Math.floor((i + 1) / 5);
+                    const isRev = row % 2 === 1;
                     const c = document.createElement('canvas');
-                    const cell = document.createElement('div'); cell.className = `node-step${row % 2 === 1 ? ' rev' : ''}`; cell.appendChild(c); grid.appendChild(cell);
+                    const cell = document.createElement('div');
+                    cell.className = `node-step ${isRev ? 'rev' : ''}`;
+                    cell.appendChild(c);
+                    grid.appendChild(cell);
                     currentCanvases.push({ canvas: c, text: labelStep(s), isBig: false });
                 });
 
                 const cLast = document.createElement('canvas');
-                const lCell = document.createElement('div'); lCell.className = 'node-step target'; lCell.appendChild(cLast); grid.appendChild(lCell);
+                const lCell = document.createElement('div');
+                lCell.className = 'node-step target';
+                lCell.appendChild(cLast);
+                grid.appendChild(lCell);
                 currentCanvases.push({ canvas: cLast, text: String(FINAL_TARGET), isBig: true });
+
                 refreshNodeCanvases();
             } else if (lvl.type === 'recall') {
                 if (shuffledDeck.length !== 52) startShuffle();
                 else { renderDeckGrid(); renderPicker(); }
+            } else {
+                grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;border:1px dashed rgba(194,160,70,0.3);color:#888;font-size:0.8rem;">SLOT KOSONG - SIAP DIISI</div>';
             }
+
             updateNavButtons();
         }
-        renderLevel(currentLevelIndex);
 
-        /* Shuffle & Recall (52 Kartu Unik) */
+        /* Mode 2: Shuffle & Recall (52 Kartu Unik + SVG cards-svg) */
         const SUITS = ['♠', '♥', '♦', '♣'];
         const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-        const FULL_DECK = SUITS.flatMap(s => RANKS.map(r => ({ code: `${r}${s}`, red: s === '♥' || s === '♦' })));
+        const FULL_DECK = SUITS.flatMap(s => RANKS.map(r => ({
+            code: `${r}${s}`,
+            red: s === '♥' || s === '♦'
+        })));
 
-        let shuffledDeck = [], recallAnswers = Array(52).fill(null), activeSlot = 0, recallPhase = false;
-        let shuffleInterval = null, recallInterval = null, shuffleSec = 300, recallSec = 0;
+        const CARD_SUIT_MAP = { '♠': 'S', '♥': 'H', '♦': 'D', '♣': 'C' };
+
+        function cardToSvgSrc(code) {
+            const raw = String(code || '').trim();
+            const suit = CARD_SUIT_MAP[raw.slice(-1)];
+            const rankRaw = raw.slice(0, -1).toUpperCase();
+            const rank = rankRaw === '10' ? '0' : rankRaw;
+            return suit ? `./cards-svg/${rank}${suit}.svg` : '';
+        }
+
+        function cardToSvgHtml(code, className = 'card-svg') {
+            const src = cardToSvgSrc(code);
+            const safeCode = String(code || '');
+            if (!src) return `<span class="face">${safeCode}</span>`;
+            return `<img class="${className}" src="${src}" alt="${safeCode}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'face',textContent:'${safeCode}'}))">`;
+        }
+
+        let shuffledDeck = [];
+        let recallSlots = Array(52).fill(null);
+        let activeSlot = 0;
+        let recallPhase = false;
+        let shuffleInterval = null;
+        let recallInterval = null;
+        let shuffleSec = 300;
+        let recallSec = 0;
 
         function fmtTime(sec) {
-            return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimers() {
+            document.getElementById('shuffleTimer').textContent = `Shuffle: ( ${fmtTime(shuffleSec)} )`;
+            document.getElementById('recallTimer').textContent = recallPhase ? `Recall: ( ${fmtTime(recallSec)} )` : 'Recall: ( ?? )';
         }
 
         function startShuffle() {
-            clearInterval(shuffleInterval); clearInterval(recallInterval);
+            clearInterval(shuffleInterval);
+            clearInterval(recallInterval);
             recallPhase = false;
-            shuffledDeck = [...FULL_DECK];
+            recallSec = 0;
+
+            const mins = Math.max(1, Math.min(60, parseInt(document.getElementById('shuffleMinutes')?.value || '5', 10)));
+            shuffleSec = mins * 60;
+
+            shuffledDeck = FULL_DECK.slice();
             for (let i = shuffledDeck.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [shuffledDeck[i], shuffledDeck[j]] = [shuffledDeck[j], shuffledDeck[i]];
             }
-            recallAnswers = Array(52).fill(null); activeSlot = 0;
-            const mins = Math.max(1, Math.min(60, parseInt(document.getElementById('shuffleMinutes').value || '5', 10)));
-            shuffleSec = mins * 60;
-            document.getElementById('shuffleTimer').textContent = `Shuffle: ( ${fmtTime(shuffleSec)} )`;
-            document.getElementById('recallTimer').textContent = 'Recall: ( ?? )';
-            document.getElementById('activeSlotLabel').textContent = '1';
-            renderDeckGrid(); renderPicker();
+            recallSlots = Array(52).fill(null);
+            activeSlot = 0;
+
+            renderDeckGrid();
+            renderPicker();
+            updateTimers();
+
             shuffleInterval = setInterval(() => {
-                shuffleSec--;
-                document.getElementById('shuffleTimer').textContent = `Shuffle: ( ${fmtTime(Math.max(0, shuffleSec))} )`;
-                if (shuffleSec <= 0) startRecall();
+                if (shuffleSec > 0) {
+                    shuffleSec--;
+                    updateTimers();
+                } else {
+                    startRecall();
+                }
             }, 1000);
         }
 
         function startRecall() {
-            clearInterval(shuffleInterval); clearInterval(recallInterval);
-            recallPhase = true; recallSec = 0;
-            document.getElementById('shuffleTimer').textContent = 'Shuffle: ( DONE )';
-            document.getElementById('recallTimer').textContent = 'Recall: ( 00:00 )';
-            renderDeckGrid(); renderPicker();
+            clearInterval(shuffleInterval);
+            clearInterval(recallInterval);
+            recallPhase = true;
+            recallSec = 0;
+            renderDeckGrid();
+            renderPicker();
+            updateTimers();
+
             recallInterval = setInterval(() => {
                 recallSec++;
-                document.getElementById('recallTimer').textContent = `Recall: ( ${fmtTime(recallSec)} )`;
+                updateTimers();
             }, 1000);
         }
 
         function clearActiveSlot() {
-            if (!recallPhase) return;
-            recallAnswers[activeSlot] = null;
-            renderDeckGrid(); renderPicker();
+            recallSlots[activeSlot] = null;
+            renderDeckGrid();
+            renderPicker();
         }
 
         function renderDeckGrid() {
-            const grid = document.getElementById('deckGrid'); grid.innerHTML = '';
+            const grid = document.getElementById('deckGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
             for (let i = 0; i < 52; i++) {
-                const card = recallPhase ? recallAnswers[i] : shuffledDeck[i];
                 const tile = document.createElement('div');
-                tile.className = `card-tile${card ? (card.red ? ' red' : '') : ' empty'}${recallPhase && i === activeSlot ? ' active-slot' : ''}`;
-                tile.innerHTML = `<span class="pos">${i + 1}</span><span class="face">${card ? card.code : '?'}</span>`;
-                tile.onclick = () => { if (!recallPhase) return; activeSlot = i; document.getElementById('activeSlotLabel').textContent = i + 1; renderDeckGrid(); };
+                const shown = recallPhase ? recallSlots[i] : shuffledDeck[i];
+                const isRed = shown ? shown.red : false;
+
+                tile.className = `card-tile ${isRed ? 'red' : ''} ${!shown ? 'empty' : ''} ${recallPhase && i === activeSlot ? 'active-slot' : ''}`;
+                tile.innerHTML = `<span class="pos">${i + 1}</span>${shown ? cardToSvgHtml(shown.code) : '<span class="face">?</span>'}`;
+
+                if (recallPhase) {
+                    tile.onclick = () => {
+                        activeSlot = i;
+                        document.getElementById('activeSlotLabel').textContent = String(i + 1);
+                        renderDeckGrid();
+                    };
+                }
                 grid.appendChild(tile);
             }
+            document.getElementById('activeSlotLabel').textContent = String(activeSlot + 1);
         }
 
         function renderPicker() {
-            const box = document.getElementById('pickerGrid'); box.innerHTML = '';
-            const usedCodes = new Set(recallAnswers.filter(Boolean).map(c => c.code));
+            const picker = document.getElementById('pickerGrid');
+            if (!picker) return;
+            picker.innerHTML = '';
+            const usedCodes = new Set(recallSlots.filter(Boolean).map(c => c.code));
+
             FULL_DECK.forEach(card => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `pick-chip${card.red ? ' red' : ''}${usedCodes.has(card.code) ? ' used' : ''}`;
-                btn.textContent = card.code;
+                btn.className = `pick-chip ${card.red ? 'red' : ''} ${usedCodes.has(card.code) ? 'used' : ''}`;
+                btn.innerHTML = cardToSvgHtml(card.code);
                 btn.onclick = () => {
-                    if (!recallPhase) return;
-                    for (let k = 0; k < 52; k++) if (recallAnswers[k] && recallAnswers[k].code === card.code) recallAnswers[k] = null;
-                    recallAnswers[activeSlot] = card;
-                    if (activeSlot < 51) activeSlot++;
-                    document.getElementById('activeSlotLabel').textContent = activeSlot + 1;
-                    renderDeckGrid(); renderPicker();
+                    if (!recallPhase) startRecall();
+                    recallSlots[activeSlot] = card;
+                    const nextEmpty = recallSlots.findIndex((v, idx) => idx > activeSlot && !v);
+                    if (nextEmpty !== -1) activeSlot = nextEmpty;
+                    else activeSlot = (activeSlot + 1) % 52;
+                    renderDeckGrid();
+                    renderPicker();
                 };
-                box.appendChild(btn);
+                picker.appendChild(btn);
             });
         }
 
         function verifyRecall() {
             clearInterval(recallInterval);
             let correct = 0;
-            for (let i = 0; i < 52; i++) if (recallAnswers[i] && recallAnswers[i].code === shuffledDeck[i].code) correct++;
+            for (let i = 0; i < 52; i++) {
+                if (recallSlots[i] && shuffledDeck[i] && recallSlots[i].code === shuffledDeck[i].code) {
+                    correct++;
+                }
+            }
             const fb = document.getElementById('feedback');
             if (correct === 52) {
-                isUnlocked = true; document.body.classList.add('unlocked');
+                isUnlocked = true;
+                document.body.classList.add('unlocked');
                 solvedLevels.add(currentLevelIndex);
                 maxUnlockedIndex = Math.max(maxUnlockedIndex, currentLevelIndex + 1);
-                fb.style.color = '#1eff6e'; fb.textContent = `PERFECT 52/52 (${fmtTime(recallSec)}).`;
-                triggerShake('shake-success'); soundCorrect();
+                fb.style.color = '#1eff6e';
+                fb.textContent = `PERFECT 52/52 (${fmtTime(recallSec)})`;
+                triggerShake('shake-success');
                 updateNavButtons();
             } else {
-                fb.style.color = '#ff4242'; fb.textContent = `SCORE ${correct}/52 (${fmtTime(recallSec)}).`;
-                triggerShake('shake-error'); soundWrong();
+                fb.style.color = '#ff4242';
+                fb.textContent = `SCORE ${correct}/52 (${fmtTime(recallSec)})`;
+                triggerShake('shake-error');
             }
-        }
-
-        /* Rune 3D & Audio */
-        const canvas = document.getElementById('runeCanvas'), ctx = canvas.getContext('2d');
-        let width, height, drops = [];
-        const runeArr = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟΩΨΔΦΣΘΞΛΓ𐤀𐤁𐤂𐤃𐤄𐤅𐤆𐤇𐤈𐤉𐤊𐤋𐤌𐤍𐤎𐤏𐤐");
-        function resizeCanvas() {
-            width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight;
-            drops = Array.from({ length: Math.floor(width / 12) }, () => {
-                const depth = Math.random();
-                return { x: Math.random() * width, y: Math.random() * height, speed: 0.55 + depth * 1.9, size: 20 + depth * 26, alpha: 0.32 + depth * 0.65, char: runeArr[Math.floor(Math.random() * runeArr.length)], changeTimer: Math.random() * 22 };
-            });
-        }
-        window.addEventListener('resize', resizeCanvas); resizeCanvas();
-        function drawRunes() {
-            ctx.fillStyle = "rgba(3, 3, 4, 0.14)"; ctx.fillRect(0, 0, width, height);
-            drops.forEach(d => {
-                ctx.font = `${d.size}px serif`;
-                ctx.fillStyle = isUnlocked ? `rgba(30, 255, 110, ${d.alpha})` : `rgba(212, 175, 55, ${d.alpha})`;
-                ctx.fillText(d.char, d.x, d.y); d.y += d.speed;
-                if (--d.changeTimer <= 0) { d.char = runeArr[Math.floor(Math.random() * runeArr.length)]; d.changeTimer = 10 + Math.random() * 24; }
-                if (d.y > height + 50) { d.y = -40; d.x = Math.random() * width; }
-            });
-            requestAnimationFrame(drawRunes);
-        }
-        drawRunes();
-
-        let audioCtx = null;
-        function ensureAudio() { const AC = window.AudioContext || window.webkitAudioContext; if (!audioCtx) audioCtx = new AC(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
-        function playSmoothNote(freq, duration, vol = 0.08, delay = 0, type = 'sine') {
-            ensureAudio(); const start = audioCtx.currentTime + delay;
-            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), filter = audioCtx.createBiquadFilter();
-            osc.type = type; osc.frequency.setValueAtTime(freq, start);
-            filter.type = 'lowpass'; filter.frequency.setValueAtTime(1200, start); filter.frequency.exponentialRampToValueAtTime(320, start + duration);
-            gain.gain.setValueAtTime(0.0001, start); gain.gain.linearRampToValueAtTime(vol, start + 0.06); gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-            osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); osc.start(start); osc.stop(start + duration + 0.05);
-        }
-        function soundCorrect() { playSmoothNote(196,1.8,0.09,0,'sine'); playSmoothNote(233.08,1.9,0.07,0.08,'sine'); playSmoothNote(293.66,2.1,0.07,0.16,'triangle'); playSmoothNote(392,2.4,0.05,0.24,'sine'); }
-        function soundWrong() {
-            ensureAudio(); const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-            osc.type = 'sine'; osc.frequency.setValueAtTime(115, now); osc.frequency.exponentialRampToValueAtTime(48, now + 0.35);
-            gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.16, now + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.42);
-        }
-
-        const answerInput = document.getElementById('answer');
-        answerInput.addEventListener('keydown', (e) => { ensureAudio(); if (e.key === 'Enter') verify(); });
-
-        function triggerShake(className) {
-            const chamber = document.getElementById('chamber');
-            chamber.classList.remove('shake-error', 'shake-success'); void chamber.offsetWidth;
-            chamber.classList.add(className); setTimeout(() => chamber.classList.remove(className), 750);
         }
 
         function verify() {
-            const lvl = LEVELS[currentLevelIndex], input = answerInput.value.trim(), feedback = document.getElementById('feedback');
-            if (!lvl.targetAnswer) { feedback.style.color = '#888'; feedback.textContent = "LEVEL NOT CONFIGURED YET."; return; }
+            const lvl = LEVELS[currentLevelIndex];
+            const input = document.getElementById('answer').value.trim();
+            const fb = document.getElementById('feedback');
+            if (!lvl.targetAnswer) {
+                fb.style.color = '#888';
+                fb.textContent = 'LEVEL NOT CONFIGURED YET.';
+                return;
+            }
             if (input === lvl.targetAnswer) {
-                isUnlocked = true; document.body.classList.add('unlocked');
+                isUnlocked = true;
+                document.body.classList.add('unlocked');
                 solvedLevels.add(currentLevelIndex);
                 maxUnlockedIndex = Math.max(maxUnlockedIndex, currentLevelIndex + 1);
-                if (currentCanvases[0]) currentCanvases[0].text = lvl.targetAnswer; refreshNodeCanvases();
-                feedback.style.color = '#1eff6e'; feedback.textContent = "VERIFIED.";
-                triggerShake('shake-success'); soundCorrect();
+                fb.style.color = '#1eff6e';
+                fb.textContent = 'VERIFIED.';
+                triggerShake('shake-success');
                 updateNavButtons();
             } else {
-                feedback.style.color = '#ff4242'; feedback.textContent = input === '' ? "SPEAK." : "FALSE KEY.";
-                triggerShake('shake-error'); soundWrong();
+                fb.style.color = '#ff4242';
+                fb.textContent = input === '' ? 'SPEAK.' : 'FALSE KEY.';
+                triggerShake('shake-error');
             }
         }
+
+        renderLevel(0);
     </script>
 </body>
 </html>

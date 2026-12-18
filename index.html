@@ -3,226 +3,488 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIPHER-3301 // LEVEL 01</title>
+    <title>CIPHER-3301</title>
     <style>
-        * { box-sizing: border-box; }
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+        * { box-sizing: border-box; user-select: none; }
         body {
-            background-color: #060608;
-            color: #d4af37;
-            font-family: 'Courier New', Courier, monospace;
+            background-color: #030304;
+            color: #c2a046;
+            font-family: 'Share Tech Mono', monospace;
             margin: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            overflow-x: hidden;
-            padding: 20px;
-            text-align: center;
+            overflow: hidden;
+            position: relative;
         }
 
-        /* Simbol Diagram Sekte Animasi */
-        .symbol-container {
+        /* Canvas Hujan Rune 3D */
+        #runeCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        /* Vignette & Tekstur CRT Gelap */
+        .overlay-vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 20%, rgba(0, 0, 0, 0.92) 90%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
             position: relative;
-            width: 220px;
-            height: 220px;
-            margin-bottom: 25px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            width: 100%;
+            max-width: 380px;
+            transition: all 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Wadah Simbol & Salib Terbalik */
+        .symbol-wrapper {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin-bottom: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .outer-ring {
+        .ring {
             position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(194, 160, 70, 0.35);
+            transition: all 1.8s ease;
+        }
+        .ring-outer {
             width: 100%;
             height: 100%;
-            border: 2px dashed rgba(212, 175, 55, 0.4);
-            border-radius: 50%;
-            animation: rotateSymbol 25s linear infinite;
+            border-style: dashed;
+            animation: spinSlow 35s linear infinite;
+        }
+        .ring-inner {
+            width: 72%;
+            height: 72%;
+            animation: spinRev 22s linear infinite;
         }
 
-        .inner-ring {
+        /* Simbol Utama (Default: Okultisme / Segitiga) */
+        .sigil {
+            position: relative;
+            width: 80px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        /* Bentuk Salib Terbalik CSS (Tersembunyi/Transisi saat Benar) */
+        .cross-v {
             position: absolute;
-            width: 75%;
-            height: 75%;
-            border: 1px double rgba(212, 175, 55, 0.6);
-            border-radius: 50%;
-            animation: rotateReverse 15s linear infinite;
+            width: 4px;
+            height: 0;
+            background: #1eff6e;
+            box-shadow: 0 0 15px #1eff6e, 0 0 30px #0a5e27;
+            transition: height 1.5s ease, opacity 1s ease;
+            opacity: 0;
+            top: 10px;
         }
-
-        .triangle {
+        .cross-h {
             position: absolute;
             width: 0;
-            height: 0;
-            border-left: 55px solid transparent;
-            border-right: 55px solid transparent;
-            border-bottom: 95px solid rgba(212, 175, 55, 0.15);
-            animation: pulseGlow 4s ease-in-out infinite;
+            height: 4px;
+            background: #1eff6e;
+            box-shadow: 0 0 15px #1eff6e, 0 0 30px #0a5e27;
+            transition: width 1.5s ease 0.4s, opacity 1s ease;
+            opacity: 0;
+            bottom: 35px; /* Posisi palang di bawah agar jadi salib terbalik */
         }
 
-        .triangle-inv {
+        .core-eye {
             position: absolute;
-            width: 0;
-            height: 0;
-            border-left: 55px solid transparent;
-            border-right: 55px solid transparent;
-            border-top: 95px solid rgba(212, 175, 55, 0.15);
-            animation: pulseGlow 4s ease-in-out infinite;
-        }
-
-        .core-dot {
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            background: #d4af37;
+            width: 12px;
+            height: 12px;
+            background: #c2a046;
             border-radius: 50%;
-            box-shadow: 0 0 15px #d4af37, 0 0 30px #ff6b00;
-            z-index: 5;
+            box-shadow: 0 0 18px #c2a046;
+            transition: all 1.2s ease;
         }
 
-        .runes {
-            font-size: 0.75rem;
-            letter-spacing: 3px;
-            color: rgba(212, 175, 55, 0.5);
-            margin-top: 10px;
-            animation: glitch 3s infinite;
+        /* State Saat Jawaban BENAR */
+        body.unlocked {
+            color: #1eff6e;
+        }
+        body.unlocked .ring {
+            border-color: rgba(30, 255, 110, 0.45);
+        }
+        body.unlocked .ring-outer {
+            animation-duration: 12s;
+            box-shadow: 0 0 25px rgba(30, 255, 110, 0.15) inset;
+        }
+        body.unlocked .core-eye {
+            opacity: 0;
+            transform: scale(0);
+        }
+        body.unlocked .cross-v {
+            height: 105px;
+            opacity: 1;
+        }
+        body.unlocked .cross-h {
+            width: 65px;
+            opacity: 1;
+        }
+        body.unlocked .cipher-box {
+            border-color: #1eff6e;
+            color: #1eff6e;
+            box-shadow: 0 0 15px rgba(30, 255, 110, 0.2);
+        }
+        body.unlocked button {
+            background: #1eff6e;
+            color: #030304;
+            box-shadow: 0 0 20px rgba(30, 255, 110, 0.5);
+        }
+        body.unlocked input {
+            border-color: #1eff6e;
+            color: #1eff6e;
         }
 
-        /* Animasi */
-        @keyframes rotateSymbol {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        @keyframes rotateReverse {
-            from { transform: rotate(360deg); }
-            to { transform: rotate(0deg); }
-        }
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.3; transform: scale(0.95); }
-            50% { opacity: 0.9; transform: scale(1.05); }
-        }
-        @keyframes glitch {
-            0%, 95%, 100% { opacity: 0.7; }
-            96% { opacity: 0.2; transform: skewX(-5deg); }
-            98% { opacity: 1; transform: skewX(5deg); }
-        }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        @keyframes spinRev { to { transform: rotate(-360deg); } }
 
-        /* Judul & Teka-Teki */
         h1 {
-            font-size: 1.2rem;
-            letter-spacing: 4px;
-            margin: 0 0 10px 0;
-            text-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            letter-spacing: 5px;
+            margin: 0 0 8px 0;
+            font-weight: 400;
+            transition: color 1.2s ease;
         }
 
-        p.hint {
-            color: #888;
-            font-size: 0.85rem;
-            max-width: 320px;
+        .subtitle {
+            font-size: 0.78rem;
+            color: #666;
+            letter-spacing: 1px;
+            margin-bottom: 22px;
             line-height: 1.5;
-            margin: 0 0 20px 0;
         }
 
         .cipher-box {
-            font-size: 1.1rem;
-            background: rgba(15, 15, 20, 0.8);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            padding: 12px 18px;
-            letter-spacing: 2px;
-            margin-bottom: 20px;
-            color: #fff;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            width: 100%;
+            max-width: 240px;
+            padding: 12px;
+            border: 1px solid rgba(194, 160, 70, 0.3);
+            background: rgba(5, 5, 7, 0.85);
+            letter-spacing: 5px;
+            font-size: 1.15rem;
+            color: #e6e6e6;
+            margin-bottom: 8px;
+            transition: all 1s ease;
         }
 
-        /* Form Input */
-        input[type="text"] {
-            background: #0f0f14;
-            border: 1px solid #d4af37;
-            color: #fff;
-            padding: 10px 15px;
-            font-family: inherit;
-            text-align: center;
-            font-size: 0.95rem;
-            letter-spacing: 2px;
-            outline: none;
-            width: 220px;
-            margin-bottom: 12px;
-            transition: all 0.3s ease;
+        .hint-small {
+            font-size: 0.68rem;
+            color: #4d4d4d;
+            margin-bottom: 18px;
+            letter-spacing: 1px;
         }
-        input[type="text"]:focus {
-            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+
+        input {
+            width: 100%;
+            max-width: 240px;
+            background: rgba(8, 8, 10, 0.9);
+            border: 1px solid rgba(194, 160, 70, 0.5);
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 3px;
+            font-size: 0.95rem;
+            outline: none;
+            margin-bottom: 12px;
+            transition: all 0.5s ease;
+        }
+        input:focus {
+            border-color: #c2a046;
+            box-shadow: 0 0 10px rgba(194, 160, 70, 0.25);
         }
 
         button {
-            background: #d4af37;
-            color: #060608;
+            background: #c2a046;
+            color: #050505;
             border: none;
-            padding: 10px 25px;
-            font-family: inherit;
+            padding: 10px 28px;
+            font-family: 'Share Tech Mono', monospace;
             font-weight: bold;
-            font-size: 0.85rem;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.5s ease;
         }
         button:hover {
-            background: #f1c40f;
-            box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
+            filter: brightness(1.15);
         }
 
         #feedback {
-            margin-top: 15px;
-            font-size: 0.85rem;
+            margin-top: 16px;
+            font-size: 0.78rem;
+            letter-spacing: 2px;
             min-height: 20px;
+            transition: color 0.8s ease;
+        }
+
+        /* Tombol Kontrol Suara Kecil di Pojok */
+        .sound-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 10;
+            background: transparent;
+            border: 1px solid rgba(194, 160, 70, 0.3);
+            color: #888;
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        .sound-toggle.active {
+            color: #c2a046;
+            border-color: #c2a046;
+        }
+        body.unlocked .sound-toggle.active {
+            color: #1eff6e;
+            border-color: #1eff6e;
         }
     </style>
 </head>
 <body>
 
-    <!-- Diagram / Simbol Sekte Sederhana -->
-    <div class="symbol-container">
-        <div class="outer-ring"></div>
-        <div class="inner-ring"></div>
-        <div class="triangle"></div>
-        <div class="triangle-inv"></div>
-        <div class="core-dot"></div>
+    <canvas id="runeCanvas"></canvas>
+    <div class="overlay-vignette"></div>
+
+    <button id="audioBtn" class="sound-toggle">SOUND: OFF</button>
+
+    <div class="container">
+        <div class="symbol-wrapper">
+            <div class="ring ring-outer"></div>
+            <div class="ring ring-inner"></div>
+            <div class="sigil">
+                <div class="core-eye"></div>
+                <div class="cross-v"></div>
+                <div class="cross-h"></div>
+            </div>
+        </div>
+
+        <h1 id="title">THE FIRST NODE</h1>
+        <p class="subtitle">The gate listens in silence.</p>
+
+        <div class="cipher-box">NUBSWRV</div>
+        <div class="hint-small">Caesar -3</div>
+
+        <input type="text" id="answer" placeholder="KEY" autocomplete="off">
+        <br>
+        <button onclick="verify()">SUBMIT</button>
+
+        <div id="feedback"></div>
     </div>
 
-    <div class="runes">Δ · 3301 · Ω · IX</div>
-
-    <h1>[ THE FIRST NODE ]</h1>
-    <p class="hint">The path reveals itself only to those who solve the cipher.</p>
-
-    <!-- Teka-teki Sandi Caesar (ROT3): "KRYPTOS" digeser +3 menjadi "NUBSWRV" -->
-    <!-- Clue: "SHIFT THREE" -->
-    <div class="cipher-box">NUBSWRV</div>
-    <p style="font-size: 0.75rem; color: #666; margin-top: -10px; margin-bottom: 15px;">Hint: Caesar +3 (Back to original)</p>
-
-    <input type="text" id="answer" placeholder="ENTER KEY" autocomplete="off">
-    <br>
-    <button onclick="checkAnswer()">SUBMIT</button>
-
-    <div id="feedback"></div>
-
     <script>
-        function checkAnswer() {
-            const val = document.getElementById('answer').value.toUpperCase().trim();
+        /* =========================================
+           1. HUJAN RUNE 3D (AKSARA KUNO ASLI DUNIA)
+           Elder Futhark, Yunani Kuno, Phoenician
+        ========================================= */
+        const canvas = document.getElementById('runeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        const runes = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟΩΨΔΦΣΘΞΛΓ𐤀𐤁𐤂𐤃𐤄𐤅𐤆𐤇𐤈𐤉𐤊𐤋𐤌𐤍𐤎𐤏𐤐";
+        const runeArr = Array.from(runes);
+        let drops = [];
+        let isUnlocked = false;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            drops = [];
+            // Membuat 3 lapisan kedalaman (3D depth)
+            const count = Math.floor(width / 18);
+            for (let i = 0; i < count; i++) {
+                const depth = Math.random(); // 0 (jauh) sampai 1 (dekat)
+                drops.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    speed: 0.4 + depth * 1.8,
+                    size: 9 + depth * 13,
+                    alpha: 0.15 + depth * 0.65,
+                    char: runeArr[Math.floor(Math.random() * runeArr.length)],
+                    changeTimer: Math.random() * 20
+                });
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawRunes() {
+            ctx.fillStyle = "rgba(3, 3, 4, 0.14)";
+            ctx.fillRect(0, 0, width, height);
+
+            drops.forEach(d => {
+                ctx.font = `${d.size}px serif`;
+                if (isUnlocked) {
+                    ctx.fillStyle = `rgba(30, 255, 110, ${d.alpha})`;
+                } else {
+                    ctx.fillStyle = `rgba(194, 160, 70, ${d.alpha})`;
+                }
+                ctx.fillText(d.char, d.x, d.y);
+
+                d.y += d.speed;
+                d.changeTimer -= 1;
+                if (d.changeTimer <= 0) {
+                    d.char = runeArr[Math.floor(Math.random() * runeArr.length)];
+                    d.changeTimer = 10 + Math.random() * 25;
+                }
+                if (d.y > height + 30) {
+                    d.y = -20;
+                    d.x = Math.random() * width;
+                }
+            });
+            requestAnimationFrame(drawRunes);
+        }
+        drawRunes();
+
+        /* =========================================
+           2. WEB AUDIO API (SUARA CREEPY & EFEK)
+        ========================================= */
+        let audioCtx = null;
+        let droneOsc = null;
+        let droneGain = null;
+        let soundOn = false;
+
+        const audioBtn = document.getElementById('audioBtn');
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function startDrone() {
+            initAudio();
+            if (droneOsc) return;
+            // Dengungan bass rendah (creepy ambient)
+            droneOsc = audioCtx.createOscillator();
+            const subOsc = audioCtx.createOscillator();
+            droneGain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            droneOsc.type = 'sawtooth';
+            droneOsc.frequency.value = 52; // Nada sangat rendah
+            subOsc.type = 'sine';
+            subOsc.frequency.value = 53.5; // Sedikit beda frekuensi agar bergetar
+
+            filter.type = 'lowpass';
+            filter.frequency.value = 140;
+
+            droneGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            droneGain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 2.5);
+
+            droneOsc.connect(filter);
+            subOsc.connect(filter);
+            filter.connect(droneGain);
+            droneGain.connect(audioCtx.destination);
+
+            droneOsc.start();
+            subOsc.start();
+            soundOn = true;
+            audioBtn.textContent = "SOUND: ON";
+            audioBtn.classList.add('active');
+        }
+
+        function stopDrone() {
+            if (droneGain) {
+                droneGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                setTimeout(() => {
+                    if (droneOsc) {
+                        droneOsc.stop();
+                        droneOsc = null;
+                    }
+                }, 550);
+            }
+            soundOn = false;
+            audioBtn.textContent = "SOUND: OFF";
+            audioBtn.classList.remove('active');
+        }
+
+        audioBtn.addEventListener('click', () => {
+            if (!soundOn) startDrone();
+            else stopDrone();
+        });
+
+        function playTone(freq, type, duration, vol = 0.08) {
+            if (!soundOn || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // Bunyi klik mekanis halus saat mengetik
+        document.getElementById('answer').addEventListener('keydown', () => {
+            if (soundOn) playTone(120 + Math.random() * 40, 'triangle', 0.04, 0.03);
+        });
+
+        /* =========================================
+           3. LOGIKA TEKA-TEKI & TRANSISI SALIB
+        ========================================= */
+        function verify() {
+            if (!soundOn) startDrone(); // Otomatis aktifkan suara saat user berinteraksi
+            const input = document.getElementById('answer').value.toUpperCase().trim();
             const feedback = document.getElementById('feedback');
 
-            if (val === 'KRYPTOS') {
-                feedback.style.color = '#2ecc71';
-                feedback.innerHTML = 'VERIFIED. LEVEL 02 ARCHIVE UNLOCKED.';
-                // Jika ingin lanjut ke level berikutnya:
-                // setTimeout(() => { window.location.href = 'level2.html'; }, 2000);
-            } else if (val === '') {
-                feedback.style.color = '#888';
-                feedback.innerHTML = 'Silence is not an answer.';
+            if (input === 'KRYPTOS') {
+                isUnlocked = true;
+                document.body.classList.add('unlocked');
+                document.getElementById('title').textContent = "THE GATE OPENS";
+                feedback.style.color = '#1eff6e';
+                feedback.textContent = "VERIFIED. PROCEED.";
+                
+                // Efek suara dalam saat terbuka
+                playTone(110, 'sine', 2.5, 0.12);
+                playTone(165, 'triangle', 3.0, 0.08);
             } else {
-                feedback.style.color = '#e74c3c';
-                feedback.innerHTML = 'ACCESS DENIED. RE-EVALUATE THE PATTERN.';
+                feedback.style.color = '#b82525';
+                feedback.textContent = input === '' ? "SPEAK." : "FALSE KEY.";
+                // Efek suara distorsi saat salah
+                playTone(75, 'sawtooth', 0.35, 0.09);
             }
         }
     </script>
 </body>
-  </html>
-  
+    </html>
+        

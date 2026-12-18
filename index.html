@@ -12,14 +12,17 @@ body{background:#030304;color:var(--gold);font-family:'Share Tech Mono',monospac
 body.app-blur{filter:blur(18px) brightness(.32)}
 #runeCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.92;pointer-events:none}
 .vignette{position:fixed;inset:0;background:radial-gradient(circle at center,transparent 16%,rgba(0,0,0,.9) 95%);z-index:1;pointer-events:none}
-#horrorFx{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s ease}
-#horrorFx.show{opacity:1}
-.skull-burst{font-size:6.2rem;filter:drop-shadow(0 0 26px rgba(241,211,122,.85));animation:skullPop 1.25s var(--ease) forwards}
-.big-cross{position:absolute;font-size:8.4rem;color:var(--gold2);text-shadow:0 0 34px rgba(241,211,122,.9);opacity:0;animation:crossRise 1.45s var(--ease) .25s forwards}
-.mini-cross{position:fixed;color:rgba(241,211,122,.92);text-shadow:0 0 10px rgba(194,160,70,.6);font-size:1.45rem;pointer-events:none;animation:miniFall 1.35s linear forwards}
-@keyframes skullPop{0%{transform:scale(.3);opacity:0}35%{transform:scale(1.15);opacity:1}100%{transform:scale(1.65);opacity:0}}
-@keyframes crossRise{0%{transform:translateY(38px) scale(.7);opacity:0}40%{opacity:1}100%{transform:translateY(-16px) scale(1.12);opacity:0}}
-@keyframes miniFall{0%{transform:translateY(-14px) rotate(0);opacity:.95}100%{transform:translateY(94vh) rotate(32deg);opacity:0}}
+
+/* Salib Besar Smooth (GPU-only, Anti-Lag) */
+#horrorFx{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;will-change:opacity}
+#horrorFx.show{opacity:1;visibility:visible}
+.skull-burst{font-size:6rem;filter:drop-shadow(0 0 24px rgba(241,211,122,.85));transform:translateZ(0);will-change:transform,opacity}
+.big-cross{position:absolute;font-size:8.6rem;color:var(--gold2);text-shadow:0 0 32px rgba(241,211,122,.9);opacity:0;transform:translate3d(0,32px,.75);will-change:transform,opacity}
+#horrorFx.show .skull-burst{animation:skullSmooth 1.2s var(--ease) forwards}
+#horrorFx.show .big-cross{animation:crossSmooth 1.5s var(--ease) .18s forwards}
+@keyframes skullSmooth{0%{opacity:0;transform:translate3d(0,8px,0) scale(.55)}35%{opacity:1;transform:translate3d(0,0,0) scale(1.08)}100%{opacity:0;transform:translate3d(0,-14px,0) scale(1.45)}}
+@keyframes crossSmooth{0%{opacity:0;transform:translate3d(0,36px,0) scale(.75)}35%{opacity:1;transform:translate3d(0,0,0) scale(1)}100%{opacity:0;transform:translate3d(0,-20px,0) scale(1.16)}}
+
 .container{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px;gap:10px}
 .level-label{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:6px;margin-bottom:4px}
 .symbol-wrapper{position:relative;width:142px;height:142px;margin:6px auto 12px;display:flex;align-items:center;justify-content:center}
@@ -34,11 +37,21 @@ body.sigil-lit .orbit-group,body.sigil-lit .core-eye{opacity:0;pointer-events:no
 body.sigil-lit .cross-v{height:98px;opacity:1}body.sigil-lit .cross-h{width:68px;opacity:1}
 @keyframes spinS{to{transform:rotate(360deg)}}
 h1{font-family:'Cinzel',serif;font-size:1.2rem;letter-spacing:4px;margin:2px 0 6px;font-weight:400}
-.guide-box{width:100%;font-size:.78rem;line-height:1.55;color:#cbb57a;background:rgba(10,10,13,.92);border:1px solid rgba(194,160,70,.35);border-radius:6px;padding:10px 12px;margin-bottom:10px}
-.thread-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 7px;width:100%;margin-bottom:16px}
-.node-step{background:linear-gradient(180deg,#181412,#070709);border:1px solid rgba(194,160,70,.45);clip-path:polygon(0 10%,84% 10%,100% 50%,84% 90%,0 90%,10% 50%);padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center}
-.node-step.rev{clip-path:polygon(100% 10%,16% 10%,0 50%,16% 90%,100% 90%,90% 50%)}.node-step.target{background:rgba(194,160,70,.14);border:1px solid #d4af37;clip-path:none;border-radius:6px}
-.node-step.ok-only{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.35)}.node-step canvas{width:100%;height:32px;display:block}
+.guide-box{width:100%;font-size:.78rem;line-height:1.6;color:#cbb57a;background:rgba(10,10,13,.92);border:1px solid rgba(194,160,70,.35);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+
+/* Inter-chain CSS (Rantai penghubung antar soal & baris) */
+.inter-chain{position:relative;width:100%;padding:12px 10px;border-radius:8px;background:linear-gradient(180deg,rgba(14,13,10,.72),rgba(6,6,8,.88));border:1px solid rgba(194,160,70,.24);box-shadow:inset 0 0 24px rgba(0,0,0,.75)}
+.inter-chain::before{content:"";position:absolute;inset:6px;border:1px dashed rgba(194,160,70,.16);border-radius:6px;pointer-events:none}
+.thread-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 7px;width:100%;margin-bottom:14px}
+.node-step{position:relative;background:linear-gradient(180deg,#181412,#070709);border:1px solid rgba(194,160,70,.48);clip-path:polygon(0 10%,84% 10%,100% 50%,84% 90%,0 90%,10% 50%);padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center;transition:transform .25s var(--ease),border-color .25s ease}
+.node-step::after{content:"";position:absolute;right:-7px;top:50%;width:7px;height:2px;background:rgba(194,160,70,.42);transform:translateY(-50%);pointer-events:none}
+.node-step:nth-child(5n)::after{display:none}
+.node-step.rev{clip-path:polygon(100% 10%,16% 10%,0 50%,16% 90%,100% 90%,90% 50%)}
+.node-step.rev::after{left:-7px;right:auto}
+.node-step.target{background:rgba(194,160,70,.14);border:1px solid #d4af37;clip-path:none;border-radius:6px}
+.node-step.ok-only{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.35)}
+.node-step canvas{width:100%;height:32px;display:block}
+
 input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;padding:10px;text-align:center;font-family:'Share Tech Mono',monospace;letter-spacing:2px;font-size:.92rem;outline:none;border-radius:4px}
 #answer{width:100%;max-width:250px;margin:4px 0 12px}
 .primary-btn{background:var(--gold);color:#050505;border:none;padding:10px 22px;font-family:'Share Tech Mono',monospace;font-weight:bold;letter-spacing:1.5px;font-size:.82rem;cursor:pointer;border-radius:4px}
@@ -66,14 +79,14 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
 </head>
 <body>
 <canvas id="runeCanvas"></canvas><div class="vignette"></div>
-<div id="horrorFx"><div class="skull-burst">💀</div><div class="big-cross">✝</div></div>
+<div id="horrorFx" aria-hidden="true"><div class="skull-burst">💀</div><div class="big-cross">✝</div></div>
 <div class="container" id="chamber">
   <div class="level-label" id="levelLabel">LEVEL 01 / 50</div>
   <div class="symbol-wrapper"><div class="orbit-group"><div class="rune-orbit" id="runeOrbit"></div></div><div class="sigil"><div class="core-eye"></div><div class="cross-v"></div><div class="cross-h"></div></div></div>
   <h1 id="title">REVERSE THREADS</h1>
   <div id="threadSection">
-    <div class="guide-box">Mantra balik: mulai dari nilai akhir di kotak terakhir, balikkan tiap operasi mundur ke kotak pertama (?).</div>
-    <div class="thread-grid" id="threadGrid"></div>
+    <div class="guide-box">Mulai dari nilai akhir di kotak terakhir, lalu balikkan setiap operasi secara berurutan ke kotak awal (?).</div>
+    <div class="inter-chain"><div class="thread-grid" id="threadGrid"></div></div>
     <input type="text" id="answer" placeholder="KUNCI AWAL (?)" autocomplete="off"><br>
     <button class="primary-btn" id="submitBtn" onclick="verify()">SUBMIT</button>
     <div class="tutorial-wrap">
@@ -103,8 +116,8 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
   </div>
   <div id="feedback"></div>
   <div class="bottom-nav"><button class="nav-btn" id="prevBtn" onclick="changeLevel(-1)">← KEMBALI</button><button class="nav-btn" id="nextBtn" onclick="changeLevel(1)">NEXT →</button></div>
-</div>
-<script>
+                                             </div>
+      <script>
 addEventListener('blur',()=>document.body.classList.add('app-blur'));
 addEventListener('focus',()=>document.body.classList.remove('app-blur'));
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('app-blur',document.hidden));
@@ -136,22 +149,14 @@ const soundWrong=()=>playTone([190,110],.3,'sawtooth',.16);
 const soundNav=()=>playTone([620,740],.08,'triangle',.11);
 const soundClick=()=>playTone([540],.06,'triangle',.09);
 
-const CROSS_TYPES=['✝','☥','✟','✠'];
+let horrorTimer=null;
 function triggerHorrorBurst(){
   const fx=document.getElementById('horrorFx');
-  fx.classList.remove('show');void fx.offsetWidth;fx.classList.add('show');
-  const count=Math.min(64,Math.floor(innerWidth/10));
-  for(let i=0;i<count;i++){
-    const m=document.createElement('div');
-    m.className='mini-cross';
-    m.textContent=CROSS_TYPES[i%CROSS_TYPES.length];
-    m.style.left=(Math.random()*96)+'vw';
-    m.style.top=(-12-Math.random()*60)+'px';
-    m.style.animationDuration=(.95+Math.random()*1.1)+'s';
-    document.body.appendChild(m);
-    setTimeout(()=>m.remove(),2100);
-  }
-  setTimeout(()=>fx.classList.remove('show'),1750);
+  clearTimeout(horrorTimer);
+  fx.classList.remove('show');
+  void fx.offsetWidth;
+  fx.classList.add('show');
+  horrorTimer=setTimeout(()=>fx.classList.remove('show'),1750);
 }
 
 ['☽','ᛉ','☉','ᛟ','☥','⛧','☾','ᚦ','❖','ᚨ','✦','ᚱ'].forEach((s,i,a)=>{

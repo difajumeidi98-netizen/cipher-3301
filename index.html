@@ -15,10 +15,10 @@
         .overlay-vignette { position: fixed; inset: 0; background: radial-gradient(circle at center, transparent 15%, rgba(0,0,0,0.88) 92%); z-index: 1; pointer-events: none; }
         .scanlines { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 2px, rgba(0,0,0,0.22) 3px, rgba(0,0,0,0.22) 4px); opacity: 0.5; }
 
-        .container { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 8px; width: 100%; max-width: 520px; transition: all 0.9s cubic-bezier(0.22,1,0.36,1); }
+        .container { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 8px; width: 100%; max-width: 540px; transition: all 0.9s cubic-bezier(0.22,1,0.36,1); }
         .level-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
-        .level-label { font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 6px; color: rgba(194,160,70,0.92); text-shadow: 0 0 10px rgba(194,160,70,0.35); transition: color 0.8s ease; }
-        .level-bar { width: 120px; height: 2px; background: rgba(194,160,70,0.2); margin-top: 6px; overflow: hidden; }
+        .level-label { font-family: 'Cinzel', serif; font-size: 0.82rem; letter-spacing: 6px; color: rgba(194,160,70,0.92); text-shadow: 0 0 10px rgba(194,160,70,0.35); transition: color 0.8s ease; }
+        .level-bar { width: 130px; height: 2px; background: rgba(194,160,70,0.2); margin-top: 6px; overflow: hidden; }
         .level-bar-fill { height: 100%; width: 2%; background: #c2a046; box-shadow: 0 0 8px #c2a046; transition: width 0.8s ease, background 0.8s ease; }
         body.unlocked .level-label { color: #1eff6e; text-shadow: 0 0 14px rgba(30,255,110,0.5); }
         body.unlocked .level-bar-fill { background: #1eff6e; box-shadow: 0 0 10px #1eff6e; }
@@ -45,25 +45,25 @@
         @keyframes spinRev { to { transform: rotate(-360deg); } }
         @keyframes sigilBreath { 0%,100%{transform:scale(0.97);filter:brightness(0.95)} 50%{transform:scale(1.04);filter:brightness(1.15)} }
 
-        h1 { font-family: 'Cinzel', serif; font-size: 1.15rem; letter-spacing: 4px; margin: 0 0 6px 0; font-weight: 400; }
-        .guide-box { width: 100%; font-size: 0.7rem; line-height: 1.5; color: #b7a26a; background: rgba(12,12,14,0.84); border: 1px solid rgba(194,160,70,0.35); padding: 8px 12px; margin-bottom: 12px; }
-        body.unlocked .guide-box { border-color: rgba(30,255,110,0.38); color: #6ee79c; }
+        h1 { font-family: 'Cinzel', serif; font-size: 1.2rem; letter-spacing: 4px; margin: 0 0 8px 0; font-weight: 400; }
+        .guide-box { width: 100%; font-size: 0.78rem; line-height: 1.55; color: #c7b173; background: rgba(12,12,14,0.86); border: 1px solid rgba(194,160,70,0.38); padding: 10px 14px; margin-bottom: 14px; }
+        body.unlocked .guide-box { border-color: rgba(30,255,110,0.4); color: #6ee79c; }
 
-        .thread-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; width: 100%; margin-bottom: 14px; }
-        .node-step { position: relative; background: linear-gradient(180deg, rgba(22,20,14,0.95), rgba(8,8,10,0.95)); border: 1px solid rgba(194,160,70,0.45); clip-path: polygon(0% 12%, 82% 12%, 100% 50%, 82% 88%, 0% 88%, 10% 50%); padding: 6px 8px; min-height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .node-step.rev { clip-path: polygon(100% 12%, 18% 12%, 0% 50%, 18% 88%, 100% 88%, 90% 50%); }
+        .thread-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; width: 100%; margin-bottom: 16px; }
+        .node-step { position: relative; background: linear-gradient(180deg, rgba(22,20,14,0.95), rgba(8,8,10,0.95)); border: 1px solid rgba(194,160,70,0.48); clip-path: polygon(0% 10%, 84% 10%, 100% 50%, 84% 90%, 0% 90%, 10% 50%); padding: 6px 6px; min-height: 48px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .node-step.rev { clip-path: polygon(100% 10%, 16% 10%, 0% 50%, 16% 90%, 100% 90%, 90% 50%); }
         .node-step.target { background: rgba(194,160,70,0.16); border: 1px solid #d4af37; clip-path: none; border-radius: 6px; box-shadow: 0 0 14px rgba(194,160,70,0.28); }
-        .node-step canvas { width: 100%; height: 28px; display: block; }
+        .node-step canvas { width: 100%; height: 32px; display: block; }
         body.unlocked .node-step { border-color: rgba(30,255,110,0.45); }
         body.unlocked .node-step.target { background: rgba(30,255,110,0.18); box-shadow: 0 0 18px rgba(30,255,110,0.45); }
 
-        input { width: 100%; max-width: 240px; background: rgba(8,8,10,0.92); border: 1px solid rgba(194,160,70,0.55); color: #fff; padding: 10px; text-align: center; font-family: 'Share Tech Mono', monospace; letter-spacing: 3px; font-size: 0.95rem; outline: none; margin-bottom: 10px; }
+        input { width: 100%; max-width: 250px; background: rgba(8,8,10,0.92); border: 1px solid rgba(194,160,70,0.55); color: #fff; padding: 11px; text-align: center; font-family: 'Share Tech Mono', monospace; letter-spacing: 3px; font-size: 1rem; outline: none; margin-bottom: 10px; }
         body.unlocked input { border-color: #1eff6e; color: #1eff6e; }
-        button { background: #c2a046; color: #050505; border: none; padding: 10px 30px; font-family: 'Share Tech Mono', monospace; font-weight: bold; letter-spacing: 2px; cursor: pointer; }
+        button { background: #c2a046; color: #050505; border: none; padding: 11px 32px; font-family: 'Share Tech Mono', monospace; font-weight: bold; letter-spacing: 2px; font-size: 0.9rem; cursor: pointer; }
         body.unlocked button { background: #1eff6e; color: #030304; box-shadow: 0 0 22px rgba(30,255,110,0.45); }
-        #feedback { margin-top: 12px; font-size: 0.8rem; letter-spacing: 2px; min-height: 20px; }
-        .tutorial-box { margin-top: 14px; width: 100%; font-size: 0.68rem; line-height: 1.55; color: #858585; border-top: 1px solid rgba(194,160,70,0.25); padding-top: 10px; text-align: left; }
-        .tutorial-box strong { color: #c2a046; }
+        #feedback { margin-top: 12px; font-size: 0.85rem; letter-spacing: 2px; min-height: 22px; }
+        .tutorial-box { margin-top: 16px; width: 100%; font-size: 0.82rem; line-height: 1.65; color: #b5b5b5; border-top: 1px solid rgba(194,160,70,0.3); padding-top: 12px; text-align: left; }
+        .tutorial-box strong { color: #d4af37; font-size: 0.88rem; }
 
         .shake-error { animation: shakeRed 0.48s cubic-bezier(.36,.07,.19,.97) both; }
         .shake-error input, .shake-error .node-step.target { border-color: #ff3838 !important; box-shadow: 0 0 18px rgba(255,56,56,0.45) !important; }
@@ -95,15 +95,15 @@
             </div>
         </div>
         <h1 id="title">REVERSE THREADS</h1>
-        <div class="guide-box" id="guideTop">Sistem balik (COC)[span_2](start_span)[span_2](end_span): mulai dari nilai akhir di kotak terakhir, lalu <b>balikkan tiap operasi mundur ke kotak pertama (?)</b>.</div>
+        <div class="guide-box" id="guideTop">Sistem balik (COC): mulai dari nilai akhir di kotak terakhir, lalu <b>balikkan tiap operasi mundur ke kotak pertama (?)</b>.</div>
         <div class="thread-grid" id="threadGrid"></div>
         <input type="text" id="answer" placeholder="INITIAL (?)" autocomplete="off">
         <button id="submitBtn" onclick="verify()">SUBMIT</button>
         <div id="feedback"></div>
         <div class="tutorial-box" id="tutorialBottom">
-            <strong>Tutorial (Bukan Jawaban):</strong><br>
-            1. <code>+</code> ↔ <code>-</code> dan <code>×</code> ↔ <code>÷</code> saat dibalik mundur[span_3](start_span)[span_3](end_span).<br>
-            2. <code>√</code> ↔ <code>²</code> saat dibalik mundur[span_4](start_span)[span_4](end_span).<br>
+            <strong>Tutorial:</strong><br>
+            1. <code>+</code> ↔ <code>-</code> dan <code>×</code> ↔ <code>÷</code> saat dibalik mundur.<br>
+            2. <code>√( )</code> ↔ <code>( )²</code> saat dibalik mundur.<br>
             3. Persen mundur: jika maju dikali <code>(1 + p%)</code>, mundur dibagi <code>(1 + p%)</code>.<br>
             4. Fokus layar dijaga dengan veil blur saat pindah aplikasi.
         </div>
@@ -146,9 +146,9 @@
             if (s.kind === "div") return `÷${s.val}`;
             if (s.kind === "pctAdd") return `+${s.val}%`;
             if (s.kind === "pctSub") return `-${s.val}%`;
-            if (s.kind === "sqrt") return `√`;
-            if (s.kind === "pow2") return `²`;
-            return "";
+            if (s.kind === "sqrt") return `√( )`;
+            if (s.kind === "pow2") return `( )²`;
+            return `+0`;
         }
 
         function computeFinalFromInitial(initVal, steps) {
@@ -170,26 +170,25 @@
 
         function drawAntiOcrText(canvas, text, color, isBig = false) {
             const ctx = canvas.getContext('2d');
-            const w = canvas.width = 120, h = canvas.height = 36;
+            const w = canvas.width = 140, h = canvas.height = 42;
             ctx.clearRect(0, 0, w, h);
 
-            ctx.font = `${isBig ? 'bold 17px' : 'bold 13px'} "Share Tech Mono", monospace`;
+            ctx.font = `${isBig ? 'bold 21px' : 'bold 16px'} "Share Tech Mono", monospace`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
 
-            // Micro-jitter & interferensi tipis untuk mempersulit OCR
             ctx.fillStyle = color;
             const chars = Array.from(text);
-            const stepW = Math.min(14, 96 / Math.max(1, chars.length));
+            const stepW = Math.min(16, 114 / Math.max(1, chars.length));
             const startX = w / 2 - ((chars.length - 1) * stepW) / 2;
             chars.forEach((ch, idx) => {
-                const jy = (Math.sin(idx * 2.7 + text.length) * 1.6);
+                const jy = Math.sin(idx * 2.5 + text.length) * 1.1;
                 ctx.fillText(ch, startX + idx * stepW, h / 2 + jy);
             });
 
-            ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+            ctx.strokeStyle = 'rgba(0,0,0,0.42)';
             ctx.lineWidth = 1;
-            for (let y = 3; y < h; y += 6) {
+            for (let y = 5; y < h; y += 8) {
                 ctx.beginPath();
                 ctx.moveTo(0, y + (Math.random() - 0.5));
                 ctx.lineTo(w, y + (Math.random() - 0.5));
@@ -341,4 +340,5 @@
         }
     </script>
 </body>
-</html>
+    </html>
+    

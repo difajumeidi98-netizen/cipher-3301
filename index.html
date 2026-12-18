@@ -1,593 +1,174 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIPHER-3301</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Share+Tech+Mono&display=swap');
+.halo-layer {
+    position: absolute;
+    inset: -26px;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, rgba(194,160,70,0.14) 0%, rgba(194,160,70,0.03) 52%, transparent 72%);
+    box-shadow:
+        0 0 26px rgba(194,160,70,0.22),
+        inset 0 0 18px rgba(0,0,0,0.85);
+    animation: haloPulse 5.5s ease-in-out infinite;
+}
+.halo-rays {
+    position: absolute;
+    inset: -34px;
+    border-radius: 50%;
+    pointer-events: none;
+    border: 1px solid rgba(212,175,55,0.25);
+    outline: 1px dashed rgba(140,25,25,0.35);
+    animation: spinRev 38s linear infinite;
+}
+.halo-rune {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-size: 1.05rem;
+    color: rgba(235, 205, 120, 0.85);
+    text-shadow: 0 0 10px rgba(190, 40, 40, 0.55), 0 0 16px rgba(194, 160, 70, 0.45);
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+body.unlocked .halo-rune {
+    color: rgba(30, 255, 110, 0.85);
+    text-shadow: 0 0 14px rgba(30, 255, 110, 0.65);
+}
+@keyframes haloPulse {
+    0%, 100% { transform: scale(0.96); filter: contrast(1); }
+    50% { transform: scale(1.05); filter: contrast(1.25); }
+}
+/* 1. Mode Blur Tetap Aktif */
+window.addEventListener('blur', () => document.body.classList.add('app-blur'));
+window.addEventListener('focus', () => document.body.classList.remove('app-blur'));
+document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('app-blur', document.hidden);
+});
 
-        * { box-sizing: border-box; user-select: none; }
-        body { background-color: #030304; color: #c2a046; font-family: 'Share Tech Mono', monospace; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; overflow-x: hidden; overflow-y: auto; position: relative; padding: 20px 10px 42px; transition: filter 0.25s ease; }
-        body.app-blur { filter: blur(18px) brightness(0.35); }
+/* 2. Suara Web Audio (Tanpa File MP3) */
+let audioCtx = null;
+function playTone(freqs, duration = 0.14, type = 'triangle', gainPeak = 0.08) {
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
 
-        #runeCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.85; pointer-events: none; }
-        .overlay-vignette { position: fixed; inset: 0; background: radial-gradient(circle at center, transparent 15%, rgba(0,0,0,0.88) 92%); z-index: 1; pointer-events: none; }
-        .scanlines { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 2px, rgba(0,0,0,0.22) 3px, rgba(0,0,0,0.22) 4px); opacity: 0.5; }
-
-        .container { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 6px; width: 100%; max-width: 560px; }
-        .level-label { font-family: 'Cinzel', serif; font-size: 0.88rem; letter-spacing: 6px; color: rgba(194,160,70,0.95); text-shadow: 0 0 10px rgba(194,160,70,0.35); margin-bottom: 10px; }
-        body.unlocked .level-label { color: #1eff6e; text-shadow: 0 0 14px rgba(30,255,110,0.5); }
-
-        .symbol-wrapper { position: relative; width: 145px; height: 145px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; }
-        .orbit-group { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.9s ease, transform 1s ease; }
-        .ring-outer { position: absolute; width: 140px; height: 140px; border-radius: 50%; border: 1px dashed rgba(194,160,70,0.55); animation: spinSlow 24s linear infinite; }
-        .ring-inner { position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 1px solid rgba(194,160,70,0.38); animation: spinRev 16s linear infinite; }
-        .rune-orbit { position: absolute; width: 126px; height: 126px; animation: spinSlow 20s linear infinite; }
-        .rune-orbit span { position: absolute; left: 50%; top: 50%; font-size: 0.88rem; color: rgba(212,175,55,0.9); transform-origin: 0 0; }
-        .sigil { position: relative; width: 76px; height: 120px; display: flex; align-items: center; justify-content: center; animation: sigilBreath 3.8s ease-in-out infinite; }
-        .core-eye { position: absolute; width: 11px; height: 11px; background: #c2a046; border-radius: 50%; box-shadow: 0 0 20px #c2a046; transition: all 0.8s ease; }
-        .cross-v { position: absolute; width: 5px; height: 0; background: #1eff6e; box-shadow: 0 0 18px #1eff6e; transition: height 1s ease, opacity 0.7s ease; opacity: 0; top: 8px; border-radius: 2px; }
-        .cross-h { position: absolute; width: 0; height: 5px; background: #1eff6e; box-shadow: 0 0 18px #1eff6e; transition: width 1s ease 0.2s, opacity 0.7s ease; opacity: 0; bottom: 32px; border-radius: 2px; }
-        body.unlocked { color: #1eff6e; }
-        body.unlocked .orbit-group { opacity: 0; transform: scale(0.8); pointer-events: none; }
-        body.unlocked .core-eye { opacity: 0; transform: scale(0); }
-        body.unlocked .cross-v { height: 106px; opacity: 1; }
-        body.unlocked .cross-h { width: 72px; opacity: 1; }
-
-        @keyframes spinSlow { to { transform: rotate(360deg); } }
-        @keyframes spinRev { to { transform: rotate(-360deg); } }
-        @keyframes sigilBreath { 0%,100%{transform:scale(0.97)} 50%{transform:scale(1.04)} }
-
-        h1 { font-family: 'Cinzel', serif; font-size: 1.2rem; letter-spacing: 4px; margin: 0 0 8px 0; font-weight: 400; }
-        .guide-box { width: 100%; font-size: 0.78rem; line-height: 1.5; color: #c7b173; background: rgba(12,12,14,0.88); border: 1px solid rgba(194,160,70,0.38); padding: 9px 12px; margin-bottom: 12px; }
-
-        .thread-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px 5px; width: 100%; margin-bottom: 14px; }
-        .node-step { position: relative; background: linear-gradient(180deg, rgba(22,20,14,0.95), rgba(8,8,10,0.95)); border: 1px solid rgba(194,160,70,0.48); clip-path: polygon(0% 10%, 84% 10%, 100% 50%, 84% 90%, 0% 90%, 10% 50%); padding: 5px; min-height: 46px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .node-step.rev { clip-path: polygon(100% 10%, 16% 10%, 0% 50%, 16% 90%, 100% 90%, 90% 50%); }
-        .node-step.target { background: rgba(194,160,70,0.16); border: 1px solid #d4af37; clip-path: none; border-radius: 6px; }
-        .node-step canvas { width: 100%; height: 32px; display: block; }
-
-        input { background: rgba(8,8,10,0.92); border: 1px solid rgba(194,160,70,0.55); color: #fff; padding: 9px; text-align: center; font-family: 'Share Tech Mono', monospace; letter-spacing: 2px; font-size: 0.92rem; outline: none; }
-        #answer { width: 100%; max-width: 250px; margin-bottom: 10px; }
-        .primary-btn { background: #c2a046; color: #050505; border: none; padding: 9px 20px; font-family: 'Share Tech Mono', monospace; font-weight: bold; letter-spacing: 1.5px; font-size: 0.82rem; cursor: pointer; }
-        .primary-btn.ghost { background: rgba(16,16,20,0.92); color: #c2a046; border: 1px solid rgba(194,160,70,0.55); }
-        #feedback { margin-top: 10px; font-size: 0.84rem; letter-spacing: 2px; min-height: 22px; }
-        .tutorial-wrap { margin-top: 12px; width: 100%; border-top: 1px solid rgba(194,160,70,0.3); padding-top: 10px; }
-        #tutorialCanvas { width: 100%; height: 100px; display: block; }
-
-        /* Shuffle & Recall (Level 02) */
-        #recallSection { display: none; width: 100%; }
-        .recall-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-bottom: 12px; padding: 8px; background: rgba(12,12,16,0.78); border: 1px solid rgba(194,160,70,0.28); border-radius: 6px; }
-        .timer-pill { border: 1px solid rgba(194,160,70,0.45); padding: 5px 10px; font-size: 0.75rem; border-radius: 4px; background: rgba(6,6,9,0.9); }
-        .deck-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; margin-bottom: 12px; }
-        .card-tile { background: linear-gradient(160deg, #faf5e8, #e6dcc3); color: #151515; border: 1px solid rgba(212,175,55,0.65); border-radius: 6px; padding: 14px 3px 4px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; box-shadow: 0 3px 8px rgba(0,0,0,0.45); overflow: hidden; }
-        .card-tile.red { color: #b91c1c; }
-        .card-tile.empty { background: rgba(14,14,19,0.85); color: #9c8852; border: 1px dashed rgba(194,160,70,0.45); box-shadow: none; padding: 5px 3px; }
-        .card-tile.active-slot { outline: 2px solid #1eff6e; transform: translateY(-2px); }
-        .card-tile .pos { font-size: 0.54rem; opacity: 0.85; position: absolute; top: 2px; left: 4px; z-index: 2; background: rgba(0,0,0,0.65); color: #f6eed6; padding: 0 3px; border-radius: 3px; }
-        .card-tile .face { font-size: 0.86rem; font-weight: bold; }
-
-        .picker-box { width: 100%; background: rgba(10,10,14,0.88); border: 1px solid rgba(194,160,70,0.35); padding: 9px; border-radius: 6px; margin-bottom: 12px; }
-        .picker-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; margin-bottom: 7px; }
-        .picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-        .pick-chip { background: #17171d; color: #f4efe2; border: 1px solid rgba(194,160,70,0.35); padding: 3px 2px; min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; cursor: pointer; border-radius: 4px; overflow: hidden; }
-        .pick-chip.red { color: #ff7a7a; }
-        .pick-chip.used { opacity: 0.25; }
-
-        .card-tile img.card-svg,
-        .pick-chip img.card-svg {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-
-        /* Navigasi Bawah Rapi */
-        .bottom-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 320px; margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(194,160,70,0.22); }
-        .nav-btn { flex: 1; background: rgba(15,15,19,0.92); color: #c2a046; border: 1px solid rgba(194,160,70,0.55); padding: 9px 14px; font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; letter-spacing: 1.5px; cursor: pointer; border-radius: 4px; }
-        .nav-btn:hover:not(:disabled) { background: #c2a046; color: #050505; }
-        .nav-btn:disabled { opacity: 0.32; cursor: not-allowed; }
-
-        .shake-error { animation: shakeRed 0.48s cubic-bezier(.36,.07,.19,.97) both; }
-        .shake-success { animation: shakeGreen 0.7s cubic-bezier(0.22,1,0.36,1) both; }
-        @keyframes shakeRed { 10%,90%{transform:translate3d(-3px,0,0)} 20%,80%{transform:translate3d(5px,0,0)} 30%,50%,70%{transform:translate3d(-6px,0,0)} 40%,60%{transform:translate3d(6px,0,0)} }
-        @keyframes shakeGreen { 0%{transform:scale(1)} 30%{transform:scale(1.02)} 60%{transform:scale(0.99)} 100%{transform:scale(1)} }
-    </style>
-</head>
-<body>
-    <canvas id="runeCanvas"></canvas>
-    <div class="overlay-vignette"></div>
-    <div class="scanlines"></div>
-
-    <div class="container" id="chamber">
-        <div class="level-label" id="levelLabel">LEVEL 01 / 50</div>
-
-        <div class="symbol-wrapper">
-            <div class="orbit-group">
-                <div class="ring-outer"></div>
-                <div class="ring-inner"></div>
-                <div class="rune-orbit" id="runeOrbit"></div>
-            </div>
-            <div class="sigil">
-                <div class="core-eye"></div>
-                <div class="cross-v"></div>
-                <div class="cross-h"></div>
-            </div>
-        </div>
-
-        <h1 id="title">REVERSE THREADS</h1>
-
-        <div id="threadSection">
-            <div class="guide-box">Sistem balik: mulai dari nilai akhir di kotak terakhir, lalu balikkan tiap operasi mundur ke kotak pertama (?).</div>
-            <div class="thread-grid" id="threadGrid"></div>
-            <input type="text" id="answer" placeholder="INITIAL (?)" autocomplete="off">
-            <br>
-            <button class="primary-btn" id="submitBtn" onclick="verify()">SUBMIT</button>
-            <div class="tutorial-wrap"><canvas id="tutorialCanvas"></canvas></div>
-        </div>
-
-        <div id="recallSection">
-            <div class="guide-box">52 kartu unik diacak. Hafalkan saat <b>Shuffle</b>, lalu klik <b>Recall</b> untuk menyusun ulang posisi 1–52.</div>
-            <div class="recall-bar">
-                <label style="font-size:0.74rem;">Menit: <input type="number" id="shuffleMinutes" value="5" min="1" max="60" style="width:54px;padding:5px;"></label>
-                <div class="timer-pill" id="shuffleTimer">Shuffle: ( 05:00 )</div>
-                <div class="timer-pill" id="recallTimer">Recall: ( ?? )</div>
-                <button class="primary-btn" onclick="startShuffle()">SHUFFLE</button>
-                <button class="primary-btn" onclick="startRecall()">RECALL</button>
-            </div>
-            <div class="deck-grid" id="deckGrid"></div>
-            <div class="picker-box">
-                <div class="picker-head">
-                    <span>Slot #<span id="activeSlotLabel">1</span> / 52</span>
-                    <button type="button" class="primary-btn ghost" style="padding:4px 10px;font-size:0.7rem;" onclick="clearActiveSlot()">CLEAR SLOT</button>
-                </div>
-                <div class="picker-grid" id="pickerGrid"></div>
-            </div>
-            <button class="primary-btn" onclick="verifyRecall()">SUBMIT RECALL</button>
-        </div>
-
-        <div id="feedback"></div>
-
-        <div class="bottom-nav">
-            <button class="nav-btn" id="prevBtn" onclick="changeLevel(-1)">← KEMBALI</button>
-            <button class="nav-btn" id="nextBtn" onclick="changeLevel(1)">NEXT →</button>
-        </div>
-    </div>
-        <script>
-        window.addEventListener('blur', () => document.body.classList.add('app-blur'));
-        window.addEventListener('focus', () => document.body.classList.remove('app-blur'));
-        document.addEventListener('visibilitychange', () => {
-            document.body.classList.toggle('app-blur', document.hidden);
+        const now = audioCtx.currentTime;
+        freqs.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, now + idx * 0.07 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + duration + 0.02);
         });
+    } catch (_) {}
+}
+function soundCorrect() {
+    playTone([392, 523.25, 659.25], 0.22, 'sine', 0.09);
+}
+function soundWrong() {
+    playTone([170, 118], 0.25, 'sawtooth', 0.07);
+}
 
-        /* Background Rune Particles */
-        (() => {
-            const canvas = document.getElementById('runeCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const glyphs = ["ᚠ", "ᚦ", "ᚨ", "ᚱ", "Ω", "Ψ", "Δ", "Φ"];
-            let drops = [];
+/* 3. Pola Halo Rune Dewa-Dewi (Creepy) */
+(() => {
+    const wrapper = document.querySelector('.symbol-wrapper');
+    if (!wrapper) return;
 
-            function resize() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                const cols = Math.max(8, Math.floor(canvas.width / 36));
-                drops = Array.from({ length: cols }, () => ({
-                    y: Math.random() * canvas.height,
-                    speed: 0.35 + Math.random() * 0.75,
-                    glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
-                    alpha: 0.1 + Math.random() * 0.22
-                }));
+    const haloLayer = document.createElement('div');
+    haloLayer.className = 'halo-layer';
+    const haloRays = document.createElement('div');
+    haloRays.className = 'halo-rays';
+    wrapper.prepend(haloRays);
+    wrapper.prepend(haloLayer);
+
+    const haloGlyphs = [
+        '☽', 'ᛉ', '☉', 'ᛟ', '☥', '⛧', '☾', 'ᚦ',
+        '❖', 'ᚨ', '✦', 'ᚱ', '⚚', 'ᛒ', '◈', 'ᛇ'
+    ];
+    haloGlyphs.forEach((g, i) => {
+        const el = document.createElement('span');
+        const angle = (i / haloGlyphs.length) * 360;
+        el.className = 'halo-rune';
+        el.textContent = g;
+        el.style.transform = `rotate(${angle}deg) translate(92px) rotate(${-angle}deg) translate(-50%, -50%)`;
+        haloRays.appendChild(el);
+    });
+})();
+
+/* 4. Hujan Aksara Kuno Campuran (Ukuran Lumayan Besar & Jelas) */
+(() => {
+    const canvas = document.getElementById('runeCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const ancientMix = [
+        'ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚾ', 'ᛁ', 'ᛃ', 'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛏ', 'ᛒ', 'ᛖ', 'ᛗ', 'ᛚ', 'ᛜ', 'ᛞ', 'ᛟ',
+        'Α', 'Ω', 'Ψ', 'Φ', 'Δ', 'Σ', 'Θ', 'Ξ',
+        '𐤀', '𐤁', '𐤃', '𐤄', '𐤅', '𐤈', '𐤉', '𐤊',
+        '☽', '☾', '☥', 'ᛦ'
+    ];
+
+    let streams = [];
+    const colWidth = 44;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const cols = Math.max(6, Math.ceil(canvas.width / colWidth));
+        streams = Array.from({ length: cols }, (_, i) => ({
+            x: i * colWidth + colWidth * 0.5,
+            y: Math.random() * canvas.height,
+            speed: 0.7 + Math.random() * 1.45,
+            size: 22 + Math.floor(Math.random() * 16), // 22px - 37px
+            glyph: ancientMix[Math.floor(Math.random() * ancientMix.length)],
+            alpha: 0.22 + Math.random() * 0.42,
+            flipTimer: Math.floor(Math.random() * 35)
+        }));
+    }
+
+    function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const unlocked = document.body.classList.contains('unlocked');
+
+        for (const s of streams) {
+            s.flipTimer--;
+            if (s.flipTimer <= 0) {
+                s.glyph = ancientMix[Math.floor(Math.random() * ancientMix.length)];
+                s.flipTimer = 18 + Math.floor(Math.random() * 45);
             }
 
-            function tick() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.font = '14px "Share Tech Mono", monospace';
-                drops.forEach(d => {
-                    ctx.fillStyle = `rgba(194,160,70,${d.alpha})`;
-                    ctx.fillText(d.glyph, drops.indexOf(d) * 36 + 8, d.y);
-                    d.y += d.speed;
-                    if (d.y > canvas.height + 24) {
-                        d.y = -20;
-                        d.glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
-                    }
-                });
-                requestAnimationFrame(tick);
-            }
+            ctx.font = `700 ${s.size}px "Cinzel", "Share Tech Mono", serif`;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = unlocked ? 'rgba(30,255,110,0.55)' : 'rgba(194,160,70,0.45)';
+            ctx.fillStyle = unlocked
+                ? `rgba(30, 255, 110, ${s.alpha})`
+                : `rgba(218, 182, 86, ${s.alpha})`;
 
-            resize();
-            window.addEventListener('resize', resize);
-            tick();
-        })();
+            ctx.fillText(s.glyph, s.x, s.y);
 
-        const orbitSymbols = ["ᚠ", "ᚦ", "ᚨ", "ᚱ", "Ω", "Ψ", "Δ", "Φ", "Σ", "Θ", "𐤀", "𐤃"];
-        const runeOrbit = document.getElementById('runeOrbit');
-        orbitSymbols.forEach((sym, i) => {
-            const el = document.createElement('span');
-            const angle = (i / orbitSymbols.length) * 360;
-            el.textContent = sym;
-            el.style.transform = `rotate(${angle}deg) translate(62px) rotate(-${angle}deg) translate(-50%, -50%)`;
-            runeOrbit.appendChild(el);
-        });
-
-        let isUnlocked = false;
-        const SECRET_INITIAL = 418;
-        const threadSteps = [
-            {kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},{kind:"div",val:4},
-            {kind:"sqrt",val:2},{kind:"add",val:97},{kind:"pow",val:2},{kind:"sub",val:4820},{kind:"div",val:12},
-            {kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},{kind:"div",val:5},
-            {kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:2},{kind:"add",val:73},
-            {kind:"pow",val:2},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},
-            {kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:2},
-            {kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},{kind:"div",val:4},
-            {kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow",val:2},{kind:"div",val:50},
-            {kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},{kind:"pctAdd",val:18},
-            {kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}
-        ];
-
-        function labelStep(s) {
-            if (s.kind === "add") return `+${s.val}`;
-            if (s.kind === "sub") return `-${s.val}`;
-            if (s.kind === "mul") return `×${s.val}`;
-            if (s.kind === "div") return `÷${s.val}`;
-            if (s.kind === "pctAdd") return `+${s.val}%`;
-            if (s.kind === "pctSub") return `-${s.val}%`;
-            if (s.kind === "sqrt") return `√${s.val}`;
-            if (s.kind === "pow") return `^${s.val}`;
-            return `+0`;
-        }
-
-        function computeFinalFromInitial(initVal, steps) {
-            let acc = initVal;
-            for (const s of steps) {
-                if (s.kind === "add") acc += s.val;
-                else if (s.kind === "sub") acc -= s.val;
-                else if (s.kind === "mul") acc *= s.val;
-                else if (s.kind === "div") acc = acc / s.val;
-                else if (s.kind === "pctAdd") acc = acc * (1 + s.val / 100);
-                else if (s.kind === "pctSub") acc = acc * (1 - s.val / 100);
-                else if (s.kind === "sqrt") acc = Math.pow(Math.max(0, acc), 1 / (s.val || 2));
-                else if (s.kind === "pow") acc = Math.pow(acc, s.val || 2);
-            }
-            return Math.round(acc);
-        }
-
-        const FINAL_TARGET = computeFinalFromInitial(SECRET_INITIAL, threadSteps);
-        const LEVELS = [
-            { id: 1, title: "REVERSE THREADS", type: "thread", targetAnswer: String(SECRET_INITIAL) },
-            { id: 2, title: "SHUFFLE & RECALL", type: "recall", targetAnswer: "52" },
-            ...Array.from({ length: 48 }, (_, i) => ({ id: i + 3, title: `LEVEL ${String(i + 3).padStart(2, '0')}`, type: "empty", targetAnswer: "" }))
-        ];
-
-        let currentLevelIndex = 0;
-        let maxUnlockedIndex = 0;
-        const solvedLevels = new Set();
-        let currentCanvases = [];
-
-        function triggerShake(cls) {
-            const chamber = document.getElementById('chamber');
-            if (!chamber) return;
-            chamber.classList.remove('shake-error', 'shake-success');
-            void chamber.offsetWidth;
-            chamber.classList.add(cls);
-        }
-
-        function updateNavButtons() {
-            const prevBtn = document.getElementById('prevBtn');
-            const nextBtn = document.getElementById('nextBtn');
-            prevBtn.disabled = currentLevelIndex <= 0;
-            const canGoNext = solvedLevels.has(currentLevelIndex) && currentLevelIndex < maxUnlockedIndex && currentLevelIndex < LEVELS.length - 1;
-            nextBtn.disabled = !canGoNext;
-        }
-
-        function changeLevel(delta) {
-            const next = currentLevelIndex + delta;
-            if (next < 0 || next >= LEVELS.length) return;
-            if (delta > 0 && (!solvedLevels.has(currentLevelIndex) || next > maxUnlockedIndex)) return;
-            isUnlocked = solvedLevels.has(next);
-            document.body.classList.toggle('unlocked', isUnlocked);
-            currentLevelIndex = next;
-            renderLevel(currentLevelIndex);
-        }
-
-        function drawAntiOcrText(canvas, text, color, isBig = false) {
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width = 180, h = canvas.height = 54;
-            ctx.clearRect(0, 0, w, h);
-            ctx.font = `${isBig ? 'bold 28px' : 'bold 22px'} "Share Tech Mono", monospace`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            const chars = Array.from(text);
-            const stepW = Math.min(22, 152 / Math.max(1, chars.length));
-            const startX = w / 2 - ((chars.length - 1) * stepW) / 2;
-            chars.forEach((ch, idx) => {
-                const x = startX + idx * stepW, y = h / 2 + Math.sin(idx * 2.4 + text.length) * 1.2;
-                ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ch, x, y);
-                ctx.fillStyle = color; ctx.fillText(ch, x, y);
-            });
-        }
-
-        function drawTutorialCanvas() {
-            const tc = document.getElementById('tutorialCanvas');
-            if (!tc) return;
-            const ctx = tc.getContext('2d');
-            const w = tc.width = 520, h = tc.height = 100;
-            ctx.clearRect(0, 0, w, h);
-            const lines = [
-                "Tutorial:",
-                "1. Balik + <-> - dan x <-> : saat mundur.",
-                "2. Balik √2 <-> ^2 saat mundur.",
-                "3. Persen mundur: maju *(1+p%), mundur /(1+p%)."
-            ];
-            lines.forEach((line, i) => {
-                ctx.font = i === 0 ? 'bold 18px "Share Tech Mono", monospace' : '15px "Share Tech Mono", monospace';
-                ctx.fillStyle = i === 0 ? '#d4af37' : '#b8b8b8';
-                ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                ctx.fillText(line, 4, 2 + i * 23);
-            });
-        }
-
-        function refreshNodeCanvases() {
-            const color = isUnlocked ? '#1eff6e' : '#f6eed6';
-            currentCanvases.forEach(({ canvas, text, isBig }) => drawAntiOcrText(canvas, text, color, isBig));
-            drawTutorialCanvas();
-        }
-
-        function renderLevel(index) {
-            const lvl = LEVELS[index];
-            const num = String(lvl.id).padStart(2, '0');
-            document.getElementById('levelLabel').textContent = `LEVEL ${num} / 50`;
-            document.getElementById('title').textContent = lvl.title;
-            document.getElementById('answer').value = '';
-            document.getElementById('feedback').textContent = '';
-
-            const threadSec = document.getElementById('threadSection');
-            const recallSec = document.getElementById('recallSection');
-            threadSec.style.display = lvl.type === 'thread' ? 'block' : 'none';
-            recallSec.style.display = lvl.type === 'recall' ? 'block' : 'none';
-
-            const grid = document.getElementById('threadGrid');
-            grid.innerHTML = '';
-            currentCanvases = [];
-
-            if (lvl.type === 'thread') {
-                const c0 = document.createElement('canvas');
-                const fCell = document.createElement('div');
-                fCell.className = 'node-step target';
-                fCell.appendChild(c0);
-                grid.appendChild(fCell);
-                currentCanvases.push({
-                    canvas: c0,
-                    text: solvedLevels.has(index) ? lvl.targetAnswer : '?',
-                    isBig: true
-                });
-
-                threadSteps.forEach((s, i) => {
-                    const row = Math.floor((i + 1) / 5);
-                    const isRev = row % 2 === 1;
-                    const c = document.createElement('canvas');
-                    const cell = document.createElement('div');
-                    cell.className = `node-step ${isRev ? 'rev' : ''}`;
-                    cell.appendChild(c);
-                    grid.appendChild(cell);
-                    currentCanvases.push({ canvas: c, text: labelStep(s), isBig: false });
-                });
-
-                const cLast = document.createElement('canvas');
-                const lCell = document.createElement('div');
-                lCell.className = 'node-step target';
-                lCell.appendChild(cLast);
-                grid.appendChild(lCell);
-                currentCanvases.push({ canvas: cLast, text: String(FINAL_TARGET), isBig: true });
-
-                refreshNodeCanvases();
-            } else if (lvl.type === 'recall') {
-                if (shuffledDeck.length !== 52) startShuffle();
-                else { renderDeckGrid(); renderPicker(); }
-            } else {
-                grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;border:1px dashed rgba(194,160,70,0.3);color:#888;font-size:0.8rem;">SLOT KOSONG - SIAP DIISI</div>';
-            }
-
-            updateNavButtons();
-        }
-
-        /* Mode 2: Shuffle & Recall (52 Kartu Unik + SVG cards-svg) */
-        const SUITS = ['♠', '♥', '♦', '♣'];
-        const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-        const FULL_DECK = SUITS.flatMap(s => RANKS.map(r => ({
-            code: `${r}${s}`,
-            red: s === '♥' || s === '♦'
-        })));
-
-        const CARD_SUIT_MAP = { '♠': 'S', '♥': 'H', '♦': 'D', '♣': 'C' };
-
-        function cardToSvgSrc(code) {
-            const raw = String(code || '').trim();
-            const suit = CARD_SUIT_MAP[raw.slice(-1)];
-            const rankRaw = raw.slice(0, -1).toUpperCase();
-            const rank = rankRaw === '10' ? '0' : rankRaw;
-            return suit ? `./cards-svg/${rank}${suit}.svg` : '';
-        }
-
-        function cardToSvgHtml(code, className = 'card-svg') {
-            const src = cardToSvgSrc(code);
-            const safeCode = String(code || '');
-            if (!src) return `<span class="face">${safeCode}</span>`;
-            return `<img class="${className}" src="${src}" alt="${safeCode}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'face',textContent:'${safeCode}'}))">`;
-        }
-
-        let shuffledDeck = [];
-        let recallSlots = Array(52).fill(null);
-        let activeSlot = 0;
-        let recallPhase = false;
-        let shuffleInterval = null;
-        let recallInterval = null;
-        let shuffleSec = 300;
-        let recallSec = 0;
-
-        function fmtTime(sec) {
-            const m = String(Math.floor(sec / 60)).padStart(2, '0');
-            const s = String(sec % 60).padStart(2, '0');
-            return `${m}:${s}`;
-        }
-
-        function updateTimers() {
-            document.getElementById('shuffleTimer').textContent = `Shuffle: ( ${fmtTime(shuffleSec)} )`;
-            document.getElementById('recallTimer').textContent = recallPhase ? `Recall: ( ${fmtTime(recallSec)} )` : 'Recall: ( ?? )';
-        }
-
-        function startShuffle() {
-            clearInterval(shuffleInterval);
-            clearInterval(recallInterval);
-            recallPhase = false;
-            recallSec = 0;
-
-            const mins = Math.max(1, Math.min(60, parseInt(document.getElementById('shuffleMinutes')?.value || '5', 10)));
-            shuffleSec = mins * 60;
-
-            shuffledDeck = FULL_DECK.slice();
-            for (let i = shuffledDeck.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffledDeck[i], shuffledDeck[j]] = [shuffledDeck[j], shuffledDeck[i]];
-            }
-            recallSlots = Array(52).fill(null);
-            activeSlot = 0;
-
-            renderDeckGrid();
-            renderPicker();
-            updateTimers();
-
-            shuffleInterval = setInterval(() => {
-                if (shuffleSec > 0) {
-                    shuffleSec--;
-                    updateTimers();
-                } else {
-                    startRecall();
-                }
-            }, 1000);
-        }
-
-        function startRecall() {
-            clearInterval(shuffleInterval);
-            clearInterval(recallInterval);
-            recallPhase = true;
-            recallSec = 0;
-            renderDeckGrid();
-            renderPicker();
-            updateTimers();
-
-            recallInterval = setInterval(() => {
-                recallSec++;
-                updateTimers();
-            }, 1000);
-        }
-
-        function clearActiveSlot() {
-            recallSlots[activeSlot] = null;
-            renderDeckGrid();
-            renderPicker();
-        }
-
-        function renderDeckGrid() {
-            const grid = document.getElementById('deckGrid');
-            if (!grid) return;
-            grid.innerHTML = '';
-
-            for (let i = 0; i < 52; i++) {
-                const tile = document.createElement('div');
-                const shown = recallPhase ? recallSlots[i] : shuffledDeck[i];
-                const isRed = shown ? shown.red : false;
-
-                tile.className = `card-tile ${isRed ? 'red' : ''} ${!shown ? 'empty' : ''} ${recallPhase && i === activeSlot ? 'active-slot' : ''}`;
-                tile.innerHTML = `<span class="pos">${i + 1}</span>${shown ? cardToSvgHtml(shown.code) : '<span class="face">?</span>'}`;
-
-                if (recallPhase) {
-                    tile.onclick = () => {
-                        activeSlot = i;
-                        document.getElementById('activeSlotLabel').textContent = String(i + 1);
-                        renderDeckGrid();
-                    };
-                }
-                grid.appendChild(tile);
-            }
-            document.getElementById('activeSlotLabel').textContent = String(activeSlot + 1);
-        }
-
-        function renderPicker() {
-            const picker = document.getElementById('pickerGrid');
-            if (!picker) return;
-            picker.innerHTML = '';
-            const usedCodes = new Set(recallSlots.filter(Boolean).map(c => c.code));
-
-            FULL_DECK.forEach(card => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `pick-chip ${card.red ? 'red' : ''} ${usedCodes.has(card.code) ? 'used' : ''}`;
-                btn.innerHTML = cardToSvgHtml(card.code);
-                btn.onclick = () => {
-                    if (!recallPhase) startRecall();
-                    recallSlots[activeSlot] = card;
-                    const nextEmpty = recallSlots.findIndex((v, idx) => idx > activeSlot && !v);
-                    if (nextEmpty !== -1) activeSlot = nextEmpty;
-                    else activeSlot = (activeSlot + 1) % 52;
-                    renderDeckGrid();
-                    renderPicker();
-                };
-                picker.appendChild(btn);
-            });
-        }
-
-        function verifyRecall() {
-            clearInterval(recallInterval);
-            let correct = 0;
-            for (let i = 0; i < 52; i++) {
-                if (recallSlots[i] && shuffledDeck[i] && recallSlots[i].code === shuffledDeck[i].code) {
-                    correct++;
-                }
-            }
-            const fb = document.getElementById('feedback');
-            if (correct === 52) {
-                isUnlocked = true;
-                document.body.classList.add('unlocked');
-                solvedLevels.add(currentLevelIndex);
-                maxUnlockedIndex = Math.max(maxUnlockedIndex, currentLevelIndex + 1);
-                fb.style.color = '#1eff6e';
-                fb.textContent = `PERFECT 52/52 (${fmtTime(recallSec)})`;
-                triggerShake('shake-success');
-                updateNavButtons();
-            } else {
-                fb.style.color = '#ff4242';
-                fb.textContent = `SCORE ${correct}/52 (${fmtTime(recallSec)})`;
-                triggerShake('shake-error');
+            s.y += s.speed;
+            if (s.y > canvas.height + s.size * 1.5) {
+                s.y = -s.size * 1.5;
+                s.size = 22 + Math.floor(Math.random() * 16);
+                s.speed = 0.7 + Math.random() * 1.45;
             }
         }
+        ctx.shadowBlur = 0;
+        requestAnimationFrame(tick);
+    }
 
-        function verify() {
-            const lvl = LEVELS[currentLevelIndex];
-            const input = document.getElementById('answer').value.trim();
-            const fb = document.getElementById('feedback');
-            if (!lvl.targetAnswer) {
-                fb.style.color = '#888';
-                fb.textContent = 'LEVEL NOT CONFIGURED YET.';
-                return;
-            }
-            if (input === lvl.targetAnswer) {
-                isUnlocked = true;
-                document.body.classList.add('unlocked');
-                solvedLevels.add(currentLevelIndex);
-                maxUnlockedIndex = Math.max(maxUnlockedIndex, currentLevelIndex + 1);
-                fb.style.color = '#1eff6e';
-                fb.textContent = 'VERIFIED.';
-                triggerShake('shake-success');
-                updateNavButtons();
-            } else {
-                fb.style.color = '#ff4242';
-                fb.textContent = input === '' ? 'SPEAK.' : 'FALSE KEY.';
-                triggerShake('shake-error');
-            }
-        }
-
-        renderLevel(0);
-    </script>
-</body>
-</html>
+    resize();
+    window.addEventListener('resize', resize);
+    tick();
+})();
+                

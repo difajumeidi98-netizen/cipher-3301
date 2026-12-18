@@ -25,27 +25,42 @@
         /* Canvas Hujan Rune 3D */
         #runeCanvas {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             z-index: 0;
-            opacity: 0.45;
+            opacity: 0.72;
             pointer-events: none;
         }
 
-        /* Vignette & Tekstur CRT Gelap */
+        /* Vignette Gelap */
         .overlay-vignette {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at center, transparent 20%, rgba(0, 0, 0, 0.92) 90%);
+            background: radial-gradient(circle at center, transparent 18%, rgba(0, 0, 0, 0.9) 92%);
             z-index: 1;
             pointer-events: none;
         }
 
+        /* [CSS 1] Garis CRT tipis */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0) 0px,
+                rgba(255, 255, 255, 0) 2px,
+                rgba(0, 0, 0, 0.24) 3px,
+                rgba(0, 0, 0, 0.24) 4px
+            );
+            opacity: 0.55;
+        }
+
         .container {
             position: relative;
-            z-index: 2;
+            z-index: 3;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -53,7 +68,30 @@
             padding: 25px;
             width: 100%;
             max-width: 380px;
-            transition: all 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* [CSS 2] Transisi perpindahan tahap/game */
+        .chamber-transition {
+            opacity: 0;
+            transform: scale(1.06);
+            filter: blur(6px);
+            pointer-events: none;
+        }
+
+        /* [CSS 3] Penanda node/level */
+        .node-badge {
+            font-size: 0.68rem;
+            letter-spacing: 4px;
+            color: rgba(194, 160, 70, 0.75);
+            border-bottom: 1px solid rgba(194, 160, 70, 0.25);
+            padding-bottom: 4px;
+            margin-bottom: 14px;
+            transition: color 1s ease, border-color 1s ease;
+        }
+        body.unlocked .node-badge {
+            color: rgba(30, 255, 110, 0.85);
+            border-bottom-color: rgba(30, 255, 110, 0.35);
         }
 
         /* Wadah Simbol & Salib Terbalik */
@@ -61,7 +99,7 @@
             position: relative;
             width: 180px;
             height: 180px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -70,8 +108,8 @@
         .ring {
             position: absolute;
             border-radius: 50%;
-            border: 1px solid rgba(194, 160, 70, 0.35);
-            transition: all 1.8s ease;
+            border: 1px solid rgba(194, 160, 70, 0.4);
+            transition: all 1.6s ease;
         }
         .ring-outer {
             width: 100%;
@@ -85,7 +123,6 @@
             animation: spinRev 22s linear infinite;
         }
 
-        /* Simbol Utama (Default: Okultisme / Segitiga) */
         .sigil {
             position: relative;
             width: 80px;
@@ -93,17 +130,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
         }
 
-        /* Bentuk Salib Terbalik CSS (Tersembunyi/Transisi saat Benar) */
+        /* [CSS 4] Denyut ritmis simbol */
+        .sigil-pulse {
+            animation: sigilBreath 3.6s ease-in-out infinite;
+        }
+
         .cross-v {
             position: absolute;
             width: 4px;
             height: 0;
             background: #1eff6e;
             box-shadow: 0 0 15px #1eff6e, 0 0 30px #0a5e27;
-            transition: height 1.5s ease, opacity 1s ease;
+            transition: height 1.4s ease, opacity 1s ease;
             opacity: 0;
             top: 10px;
         }
@@ -113,9 +153,9 @@
             height: 4px;
             background: #1eff6e;
             box-shadow: 0 0 15px #1eff6e, 0 0 30px #0a5e27;
-            transition: width 1.5s ease 0.4s, opacity 1s ease;
+            transition: width 1.4s ease 0.35s, opacity 1s ease;
             opacity: 0;
-            bottom: 35px; /* Posisi palang di bawah agar jadi salib terbalik */
+            bottom: 35px;
         }
 
         .core-eye {
@@ -125,36 +165,23 @@
             background: #c2a046;
             border-radius: 50%;
             box-shadow: 0 0 18px #c2a046;
-            transition: all 1.2s ease;
+            transition: all 1.1s ease;
         }
 
         /* State Saat Jawaban BENAR */
-        body.unlocked {
-            color: #1eff6e;
-        }
-        body.unlocked .ring {
-            border-color: rgba(30, 255, 110, 0.45);
-        }
+        body.unlocked { color: #1eff6e; }
+        body.unlocked .ring { border-color: rgba(30, 255, 110, 0.5); }
         body.unlocked .ring-outer {
             animation-duration: 12s;
-            box-shadow: 0 0 25px rgba(30, 255, 110, 0.15) inset;
+            box-shadow: 0 0 25px rgba(30, 255, 110, 0.18) inset;
         }
-        body.unlocked .core-eye {
-            opacity: 0;
-            transform: scale(0);
-        }
-        body.unlocked .cross-v {
-            height: 105px;
-            opacity: 1;
-        }
-        body.unlocked .cross-h {
-            width: 65px;
-            opacity: 1;
-        }
+        body.unlocked .core-eye { opacity: 0; transform: scale(0); }
+        body.unlocked .cross-v { height: 105px; opacity: 1; }
+        body.unlocked .cross-h { width: 65px; opacity: 1; }
         body.unlocked .cipher-box {
             border-color: #1eff6e;
             color: #1eff6e;
-            box-shadow: 0 0 15px rgba(30, 255, 110, 0.2);
+            box-shadow: 0 0 16px rgba(30, 255, 110, 0.25);
         }
         body.unlocked button {
             background: #1eff6e;
@@ -166,8 +193,49 @@
             color: #1eff6e;
         }
 
+        /* Getaran Salah (Merah) & Benar (Hijau) */
+        .shake-error {
+            animation: shakeRed 0.42s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        .shake-error input,
+        .shake-error .cipher-box {
+            border-color: #ff2a2a !important;
+            box-shadow: 0 0 18px rgba(255, 42, 42, 0.45) !important;
+        }
+
+        .shake-success {
+            animation: shakeGreen 0.65s ease-out both;
+        }
+
+        /* [CSS 5] Glitch teks saat error */
+        .glitch-text {
+            animation: textGlitch 0.35s steps(2, end) 2;
+        }
+
         @keyframes spinSlow { to { transform: rotate(360deg); } }
         @keyframes spinRev { to { transform: rotate(-360deg); } }
+        @keyframes sigilBreath {
+            0%, 100% { transform: scale(0.97); filter: brightness(0.92); }
+            50% { transform: scale(1.04); filter: brightness(1.18); }
+        }
+        @keyframes shakeRed {
+            10%, 90% { transform: translate3d(-4px, 0, 0); }
+            20%, 80% { transform: translate3d(6px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 1px, 0); }
+            40%, 60% { transform: translate3d(8px, -1px, 0); }
+        }
+        @keyframes shakeGreen {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            20% { transform: translate3d(-3px, 2px, 0) scale(1.02); }
+            40% { transform: translate3d(3px, -2px, 0) scale(1.03); }
+            65% { transform: translate3d(-2px, 1px, 0) scale(1.01); }
+            100% { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes textGlitch {
+            0% { transform: skewX(0deg); }
+            50% { transform: skewX(-14deg) translateX(3px); }
+            100% { transform: skewX(0deg); }
+        }
 
         h1 {
             font-family: 'Cinzel', serif;
@@ -180,7 +248,7 @@
 
         .subtitle {
             font-size: 0.78rem;
-            color: #666;
+            color: #6f6f6f;
             letter-spacing: 1px;
             margin-bottom: 22px;
             line-height: 1.5;
@@ -190,18 +258,18 @@
             width: 100%;
             max-width: 240px;
             padding: 12px;
-            border: 1px solid rgba(194, 160, 70, 0.3);
-            background: rgba(5, 5, 7, 0.85);
+            border: 1px solid rgba(194, 160, 70, 0.35);
+            background: rgba(5, 5, 7, 0.88);
             letter-spacing: 5px;
             font-size: 1.15rem;
             color: #e6e6e6;
             margin-bottom: 8px;
-            transition: all 1s ease;
+            transition: all 0.5s ease;
         }
 
         .hint-small {
             font-size: 0.68rem;
-            color: #4d4d4d;
+            color: #555;
             margin-bottom: 18px;
             letter-spacing: 1px;
         }
@@ -209,7 +277,7 @@
         input {
             width: 100%;
             max-width: 240px;
-            background: rgba(8, 8, 10, 0.9);
+            background: rgba(8, 8, 10, 0.92);
             border: 1px solid rgba(194, 160, 70, 0.5);
             color: #fff;
             padding: 10px;
@@ -219,7 +287,7 @@
             font-size: 0.95rem;
             outline: none;
             margin-bottom: 12px;
-            transition: all 0.5s ease;
+            transition: all 0.4s ease;
         }
         input:focus {
             border-color: #c2a046;
@@ -235,41 +303,16 @@
             font-weight: bold;
             letter-spacing: 2px;
             cursor: pointer;
-            transition: all 0.5s ease;
+            transition: all 0.4s ease;
         }
-        button:hover {
-            filter: brightness(1.15);
-        }
+        button:hover { filter: brightness(1.15); }
 
         #feedback {
             margin-top: 16px;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             letter-spacing: 2px;
             min-height: 20px;
-            transition: color 0.8s ease;
-        }
-
-        /* Tombol Kontrol Suara Kecil di Pojok */
-        .sound-toggle {
-            position: fixed;
-            top: 15px;
-            right: 15px;
-            z-index: 10;
-            background: transparent;
-            border: 1px solid rgba(194, 160, 70, 0.3);
-            color: #888;
-            font-size: 0.7rem;
-            padding: 5px 10px;
-            letter-spacing: 1px;
-            cursor: pointer;
-        }
-        .sound-toggle.active {
-            color: #c2a046;
-            border-color: #c2a046;
-        }
-        body.unlocked .sound-toggle.active {
-            color: #1eff6e;
-            border-color: #1eff6e;
+            transition: color 0.5s ease;
         }
     </style>
 </head>
@@ -277,14 +320,15 @@
 
     <canvas id="runeCanvas"></canvas>
     <div class="overlay-vignette"></div>
+    <div class="scanlines"></div>
 
-    <button id="audioBtn" class="sound-toggle">SOUND: OFF</button>
+    <div class="container" id="chamber">
+        <div class="node-badge">NODE // 01</div>
 
-    <div class="container">
         <div class="symbol-wrapper">
             <div class="ring ring-outer"></div>
             <div class="ring ring-inner"></div>
-            <div class="sigil">
+            <div class="sigil sigil-pulse">
                 <div class="core-eye"></div>
                 <div class="cross-v"></div>
                 <div class="cross-h"></div>
@@ -299,15 +343,14 @@
 
         <input type="text" id="answer" placeholder="KEY" autocomplete="off">
         <br>
-        <button onclick="verify()">SUBMIT</button>
+        <button id="submitBtn" onclick="verify()">SUBMIT</button>
 
         <div id="feedback"></div>
     </div>
 
     <script>
         /* =========================================
-           1. HUJAN RUNE 3D (AKSARA KUNO ASLI DUNIA)
-           Elder Futhark, Yunani Kuno, Phoenician
+           1. HUJAN RUNE 3D (LEBIH BESAR & JELAS)
         ========================================= */
         const canvas = document.getElementById('runeCanvas');
         const ctx = canvas.getContext('2d');
@@ -322,18 +365,17 @@
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
             drops = [];
-            // Membuat 3 lapisan kedalaman (3D depth)
-            const count = Math.floor(width / 18);
+            const count = Math.floor(width / 24);
             for (let i = 0; i < count; i++) {
-                const depth = Math.random(); // 0 (jauh) sampai 1 (dekat)
+                const depth = Math.random();
                 drops.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    speed: 0.4 + depth * 1.8,
-                    size: 9 + depth * 13,
-                    alpha: 0.15 + depth * 0.65,
+                    speed: 0.45 + depth * 1.6,
+                    size: 16 + depth * 18,
+                    alpha: 0.35 + depth * 0.65,
                     char: runeArr[Math.floor(Math.random() * runeArr.length)],
-                    changeTimer: Math.random() * 20
+                    changeTimer: Math.random() * 25
                 });
             }
         }
@@ -341,26 +383,24 @@
         resizeCanvas();
 
         function drawRunes() {
-            ctx.fillStyle = "rgba(3, 3, 4, 0.14)";
+            ctx.fillStyle = "rgba(3, 3, 4, 0.16)";
             ctx.fillRect(0, 0, width, height);
 
             drops.forEach(d => {
                 ctx.font = `${d.size}px serif`;
-                if (isUnlocked) {
-                    ctx.fillStyle = `rgba(30, 255, 110, ${d.alpha})`;
-                } else {
-                    ctx.fillStyle = `rgba(194, 160, 70, ${d.alpha})`;
-                }
+                ctx.fillStyle = isUnlocked
+                    ? `rgba(30, 255, 110, ${d.alpha})`
+                    : `rgba(212, 175, 55, ${d.alpha})`;
                 ctx.fillText(d.char, d.x, d.y);
 
                 d.y += d.speed;
                 d.changeTimer -= 1;
                 if (d.changeTimer <= 0) {
                     d.char = runeArr[Math.floor(Math.random() * runeArr.length)];
-                    d.changeTimer = 10 + Math.random() * 25;
+                    d.changeTimer = 12 + Math.random() * 28;
                 }
-                if (d.y > height + 30) {
-                    d.y = -20;
+                if (d.y > height + 40) {
+                    d.y = -30;
                     d.x = Math.random() * width;
                 }
             });
@@ -369,102 +409,65 @@
         drawRunes();
 
         /* =========================================
-           2. WEB AUDIO API (SUARA CREEPY & EFEK)
+           2. WEB AUDIO API (OTOMATIS TANPA TOMBOL)
         ========================================= */
         let audioCtx = null;
-        let droneOsc = null;
-        let droneGain = null;
-        let soundOn = false;
 
-        const audioBtn = document.getElementById('audioBtn');
-
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContext();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+        function ensureAudio() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
         }
 
-        function startDrone() {
-            initAudio();
-            if (droneOsc) return;
-            // Dengungan bass rendah (creepy ambient)
-            droneOsc = audioCtx.createOscillator();
-            const subOsc = audioCtx.createOscillator();
-            droneGain = audioCtx.createGain();
-            const filter = audioCtx.createBiquadFilter();
-
-            droneOsc.type = 'sawtooth';
-            droneOsc.frequency.value = 52; // Nada sangat rendah
-            subOsc.type = 'sine';
-            subOsc.frequency.value = 53.5; // Sedikit beda frekuensi agar bergetar
-
-            filter.type = 'lowpass';
-            filter.frequency.value = 140;
-
-            droneGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-            droneGain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 2.5);
-
-            droneOsc.connect(filter);
-            subOsc.connect(filter);
-            filter.connect(droneGain);
-            droneGain.connect(audioCtx.destination);
-
-            droneOsc.start();
-            subOsc.start();
-            soundOn = true;
-            audioBtn.textContent = "SOUND: ON";
-            audioBtn.classList.add('active');
-        }
-
-        function stopDrone() {
-            if (droneGain) {
-                droneGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
-                setTimeout(() => {
-                    if (droneOsc) {
-                        droneOsc.stop();
-                        droneOsc = null;
-                    }
-                }, 550);
-            }
-            soundOn = false;
-            audioBtn.textContent = "SOUND: OFF";
-            audioBtn.classList.remove('active');
-        }
-
-        audioBtn.addEventListener('click', () => {
-            if (!soundOn) startDrone();
-            else stopDrone();
-        });
-
-        function playTone(freq, type, duration, vol = 0.08) {
-            if (!soundOn || !audioCtx) return;
+        function playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+            ensureAudio();
+            const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
+            osc.start(now);
+            osc.stop(now + duration + 0.03);
         }
 
-        // Bunyi klik mekanis halus saat mengetik
-        document.getElementById('answer').addEventListener('keydown', () => {
-            if (soundOn) playTone(120 + Math.random() * 40, 'triangle', 0.04, 0.03);
+        function soundCorrect() {
+            playTone(110, 'sine', 1.8, 0.14, 146.8);
+            setTimeout(() => playTone(220, 'triangle', 1.4, 0.09, 329.6), 90);
+        }
+
+        function soundWrong() {
+            playTone(88, 'sawtooth', 0.28, 0.13, 52);
+            setTimeout(() => playTone(61, 'square', 0.22, 0.08, 44), 110);
+        }
+
+        const answerInput = document.getElementById('answer');
+        answerInput.addEventListener('keydown', (e) => {
+            ensureAudio();
+            playTone(135 + Math.random() * 35, 'triangle', 0.035, 0.025);
+            if (e.key === 'Enter') verify();
         });
 
         /* =========================================
-           3. LOGIKA TEKA-TEKI & TRANSISI SALIB
+           3. LOGIKA TEKA-TEKI & GETARAN
         ========================================= */
+        function triggerShake(className) {
+            const chamber = document.getElementById('chamber');
+            chamber.classList.remove('shake-error', 'shake-success');
+            void chamber.offsetWidth;
+            chamber.classList.add(className);
+            setTimeout(() => chamber.classList.remove(className), 750);
+        }
+
         function verify() {
-            if (!soundOn) startDrone(); // Otomatis aktifkan suara saat user berinteraksi
-            const input = document.getElementById('answer').value.toUpperCase().trim();
+            const input = answerInput.value.toUpperCase().trim();
             const feedback = document.getElementById('feedback');
 
             if (input === 'KRYPTOS') {
@@ -472,19 +475,21 @@
                 document.body.classList.add('unlocked');
                 document.getElementById('title').textContent = "THE GATE OPENS";
                 feedback.style.color = '#1eff6e';
+                feedback.classList.remove('glitch-text');
                 feedback.textContent = "VERIFIED. PROCEED.";
-                
-                // Efek suara dalam saat terbuka
-                playTone(110, 'sine', 2.5, 0.12);
-                playTone(165, 'triangle', 3.0, 0.08);
+                triggerShake('shake-success');
+                soundCorrect();
             } else {
-                feedback.style.color = '#b82525';
+                feedback.style.color = '#ff3838';
                 feedback.textContent = input === '' ? "SPEAK." : "FALSE KEY.";
-                // Efek suara distorsi saat salah
-                playTone(75, 'sawtooth', 0.35, 0.09);
+                feedback.classList.remove('glitch-text');
+                void feedback.offsetWidth;
+                feedback.classList.add('glitch-text');
+                triggerShake('shake-error');
+                soundWrong();
             }
         }
     </script>
 </body>
-    </html>
-        
+            </html>
+    

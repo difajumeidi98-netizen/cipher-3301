@@ -8,7 +8,9 @@
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Share+Tech+Mono&display=swap');
 
         * { box-sizing: border-box; user-select: none; }
-        body { background-color: #030304; color: #c2a046; font-family: 'Share Tech Mono', monospace; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; overflow-y: auto; position: relative; padding: 24px 10px; }
+        body { background-color: #030304; color: #c2a046; font-family: 'Share Tech Mono', monospace; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; overflow-y: auto; position: relative; padding: 24px 10px; transition: filter 0.25s ease; }
+        body.app-blur { filter: blur(18px) brightness(0.35); }
+
         #runeCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.85; pointer-events: none; }
         .overlay-vignette { position: fixed; inset: 0; background: radial-gradient(circle at center, transparent 15%, rgba(0,0,0,0.88) 92%); z-index: 1; pointer-events: none; }
         .scanlines { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 2px, rgba(0,0,0,0.22) 3px, rgba(0,0,0,0.22) 4px); opacity: 0.5; }
@@ -47,17 +49,13 @@
         .guide-box { width: 100%; font-size: 0.7rem; line-height: 1.5; color: #b7a26a; background: rgba(12,12,14,0.84); border: 1px solid rgba(194,160,70,0.35); padding: 8px 12px; margin-bottom: 12px; }
         body.unlocked .guide-box { border-color: rgba(30,255,110,0.38); color: #6ee79c; }
 
-        /* CSS ala Arithmetic Threads: node panah/segitiga + konektor putus-putus */
         .thread-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; width: 100%; margin-bottom: 14px; }
-        .node-step { position: relative; background: linear-gradient(180deg, rgba(22,20,14,0.95), rgba(8,8,10,0.95)); border: 1px solid rgba(194,160,70,0.45); clip-path: polygon(0% 12%, 82% 12%, 100% 50%, 82% 88%, 0% 88%, 10% 50%); padding: 9px 14px 9px 10px; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.5s ease; }
-        .node-step .n-num { font-size: 0.5rem; color: rgba(194,160,70,0.65); position: absolute; top: 3px; left: 10px; }
-        .node-step .n-val { font-size: 0.74rem; font-weight: bold; color: #f6eed6; letter-spacing: 0.3px; }
-        .node-step.rev { clip-path: polygon(100% 12%, 18% 12%, 0% 50%, 18% 88%, 100% 88%, 90% 50%); padding: 9px 10px 9px 14px; }
+        .node-step { position: relative; background: linear-gradient(180deg, rgba(22,20,14,0.95), rgba(8,8,10,0.95)); border: 1px solid rgba(194,160,70,0.45); clip-path: polygon(0% 12%, 82% 12%, 100% 50%, 82% 88%, 0% 88%, 10% 50%); padding: 6px 8px; min-height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .node-step.rev { clip-path: polygon(100% 12%, 18% 12%, 0% 50%, 18% 88%, 100% 88%, 90% 50%); }
         .node-step.target { background: rgba(194,160,70,0.16); border: 1px solid #d4af37; clip-path: none; border-radius: 6px; box-shadow: 0 0 14px rgba(194,160,70,0.28); }
-        .node-step.target .n-val { font-size: 1.05rem; color: #ffd86b; }
+        .node-step canvas { width: 100%; height: 28px; display: block; }
         body.unlocked .node-step { border-color: rgba(30,255,110,0.45); }
         body.unlocked .node-step.target { background: rgba(30,255,110,0.18); box-shadow: 0 0 18px rgba(30,255,110,0.45); }
-        body.unlocked .node-step.target .n-val { color: #1eff6e; }
 
         input { width: 100%; max-width: 240px; background: rgba(8,8,10,0.92); border: 1px solid rgba(194,160,70,0.55); color: #fff; padding: 10px; text-align: center; font-family: 'Share Tech Mono', monospace; letter-spacing: 3px; font-size: 0.95rem; outline: none; margin-bottom: 10px; }
         body.unlocked input { border-color: #1eff6e; color: #1eff6e; }
@@ -96,21 +94,27 @@
                 <div class="cross-h"></div>
             </div>
         </div>
-        <h1 id="title">ARITHMETIC THREADS</h1>
-        <div class="guide-box" id="guideTop">Ikuti alur zig-zag dari <b>01 → 49</b> (baris ganjil ke kanan, baris genap ke kiri). Termasuk <b>%</b>, <b>√</b>, dan <b>pangkat (²)</b>. Pembulatan ke bilangan bulat terdekat bila perlu.</div>
+        <h1 id="title">REVERSE THREADS</h1>
+        <div class="guide-box" id="guideTop">Sistem balik (COC)[span_2](start_span)[span_2](end_span): mulai dari nilai akhir di kotak terakhir, lalu <b>balikkan tiap operasi mundur ke kotak pertama (?)</b>.</div>
         <div class="thread-grid" id="threadGrid"></div>
-        <input type="text" id="answer" placeholder="FINAL VALUE" autocomplete="off">
+        <input type="text" id="answer" placeholder="INITIAL (?)" autocomplete="off">
         <button id="submitBtn" onclick="verify()">SUBMIT</button>
         <div id="feedback"></div>
         <div class="tutorial-box" id="tutorialBottom">
             <strong>Tutorial (Bukan Jawaban):</strong><br>
-            1. <b>%</b> = persen dari nilai berjalan (contoh: <code>+15%</code> berarti <code>nilai + 0.15×nilai</code>).<br>
-            2. <b>√</b> = akar kuadrat dari nilai berjalan (<code>Math.sqrt(nilai)</code>).<br>
-            3. <b>²</b> = pangkat dua dari nilai berjalan.<br>
-            4. Hitung berurutan per langkah menuju kotak <b>50 (?)</b>.
+            1. <code>+</code> ↔ <code>-</code> dan <code>×</code> ↔ <code>÷</code> saat dibalik mundur[span_3](start_span)[span_3](end_span).<br>
+            2. <code>√</code> ↔ <code>²</code> saat dibalik mundur[span_4](start_span)[span_4](end_span).<br>
+            3. Persen mundur: jika maju dikali <code>(1 + p%)</code>, mundur dibagi <code>(1 + p%)</code>.<br>
+            4. Fokus layar dijaga dengan veil blur saat pindah aplikasi.
         </div>
     </div>
         <script>
+        window.addEventListener('blur', () => document.body.classList.add('app-blur'));
+        window.addEventListener('focus', () => document.body.classList.remove('app-blur'));
+        document.addEventListener('visibilitychange', () => {
+            document.body.classList.toggle('app-blur', document.hidden);
+        });
+
         const orbitSymbols = ["ᚠ", "ᚦ", "ᚨ", "ᚱ", "Ω", "Ψ", "Δ", "Φ", "Σ", "Θ", "𐤀", "𐤃"];
         const runeOrbit = document.getElementById('runeOrbit');
         orbitSymbols.forEach((sym, i) => {
@@ -121,37 +125,35 @@
             runeOrbit.appendChild(el);
         });
 
-        // 49 langkah bervariasi: +, -, ×, ÷, %, √, ²
+        const SECRET_INITIAL = 418;
         const threadSteps = [
-            {kind:"start",val:144},{kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},
-            {kind:"div",val:4},{kind:"sqrt",val:0},{kind:"add",val:97},{kind:"pow2",val:0},{kind:"sub",val:4820},
-            {kind:"div",val:12},{kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},
-            {kind:"div",val:5},{kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:0},
-            {kind:"add",val:73},{kind:"pow2",val:0},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},
-            {kind:"pctSub",val:20},{kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},
-            {kind:"sqrt",val:0},{kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},
-            {kind:"div",val:4},{kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow2",val:0},
-            {kind:"div",val:50},{kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},
-            {kind:"pctAdd",val:18},{kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}
+            {kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},{kind:"div",val:4},
+            {kind:"sqrt",val:0},{kind:"add",val:97},{kind:"pow2",val:0},{kind:"sub",val:4820},{kind:"div",val:12},
+            {kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},{kind:"div",val:5},
+            {kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:0},{kind:"add",val:73},
+            {kind:"pow2",val:0},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},
+            {kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:0},
+            {kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},{kind:"div",val:4},
+            {kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow2",val:0},{kind:"div",val:50},
+            {kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},{kind:"pctAdd",val:18},
+            {kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}
         ];
 
         function labelStep(s) {
-            if (s.kind === "start") return `${s.val}`;
             if (s.kind === "add") return `+${s.val}`;
             if (s.kind === "sub") return `-${s.val}`;
             if (s.kind === "mul") return `×${s.val}`;
             if (s.kind === "div") return `÷${s.val}`;
             if (s.kind === "pctAdd") return `+${s.val}%`;
             if (s.kind === "pctSub") return `-${s.val}%`;
-            if (s.kind === "sqrt") return `√( )`;
-            if (s.kind === "pow2") return `( )²`;
+            if (s.kind === "sqrt") return `√`;
+            if (s.kind === "pow2") return `²`;
             return "";
         }
 
-        function computeThreadAnswer(steps) {
-            let acc = steps[0].val;
-            for (let i = 1; i < steps.length; i++) {
-                const s = steps[i];
+        function computeFinalFromInitial(initVal, steps) {
+            let acc = initVal;
+            for (const s of steps) {
                 if (s.kind === "add") acc += s.val;
                 else if (s.kind === "sub") acc -= s.val;
                 else if (s.kind === "mul") acc *= s.val;
@@ -161,14 +163,51 @@
                 else if (s.kind === "sqrt") acc = Math.sqrt(Math.max(0, acc));
                 else if (s.kind === "pow2") acc = Math.pow(acc, 2);
             }
-            return String(Math.round(acc));
+            return Math.round(acc);
+        }
+
+        const FINAL_TARGET = computeFinalFromInitial(SECRET_INITIAL, threadSteps);
+
+        function drawAntiOcrText(canvas, text, color, isBig = false) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = 120, h = canvas.height = 36;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.font = `${isBig ? 'bold 17px' : 'bold 13px'} "Share Tech Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Micro-jitter & interferensi tipis untuk mempersulit OCR
+            ctx.fillStyle = color;
+            const chars = Array.from(text);
+            const stepW = Math.min(14, 96 / Math.max(1, chars.length));
+            const startX = w / 2 - ((chars.length - 1) * stepW) / 2;
+            chars.forEach((ch, idx) => {
+                const jy = (Math.sin(idx * 2.7 + text.length) * 1.6);
+                ctx.fillText(ch, startX + idx * stepW, h / 2 + jy);
+            });
+
+            ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+            ctx.lineWidth = 1;
+            for (let y = 3; y < h; y += 6) {
+                ctx.beginPath();
+                ctx.moveTo(0, y + (Math.random() - 0.5));
+                ctx.lineTo(w, y + (Math.random() - 0.5));
+                ctx.stroke();
+            }
         }
 
         const LEVELS = [
-            { id: 1, title: "ARITHMETIC THREADS", answer: computeThreadAnswer(threadSteps), hasChain: true },
-            ...Array.from({ length: 49 }, (_, i) => ({ id: i + 2, title: "", answer: "", hasChain: false }))
+            { id: 1, title: "REVERSE THREADS", answer: String(FINAL_TARGET), targetAnswer: String(SECRET_INITIAL), hasChain: true },
+            ...Array.from({ length: 49 }, (_, i) => ({ id: i + 2, title: "", answer: "", targetAnswer: "", hasChain: false }))
         ];
-        let currentLevelIndex = 0;
+        let currentLevelIndex = 0, isUnlocked = false;
+        let currentCanvases = [];
+
+        function refreshNodeCanvases() {
+            const color = isUnlocked ? '#1eff6e' : '#f6eed6';
+            currentCanvases.forEach(({ canvas, text, isBig }) => drawAntiOcrText(canvas, text, color, isBig));
+        }
 
         function renderLevel(index) {
             const lvl = LEVELS[index];
@@ -181,26 +220,40 @@
 
             const grid = document.getElementById('threadGrid');
             grid.innerHTML = "";
+            currentCanvases = [];
             if (lvl.hasChain) {
+                const firstCell = document.createElement('div');
+                firstCell.className = 'node-step target';
+                const c0 = document.createElement('canvas');
+                firstCell.appendChild(c0);
+                grid.appendChild(firstCell);
+                currentCanvases.push({ canvas: c0, text: '?', isBig: true });
+
                 threadSteps.forEach((s, i) => {
-                    const row = Math.floor(i / 5);
-                    const isRev = row % 2 === 1;
+                    const slot = i + 1;
+                    const row = Math.floor(slot / 5);
                     const cell = document.createElement('div');
-                    cell.className = `node-step${isRev ? ' rev' : ''}`;
-                    cell.innerHTML = `<span class="n-num">${String(i + 1).padStart(2, '0')}</span><span class="n-val">${labelStep(s)}</span>`;
+                    cell.className = `node-step${row % 2 === 1 ? ' rev' : ''}`;
+                    const c = document.createElement('canvas');
+                    cell.appendChild(c);
                     grid.appendChild(cell);
+                    currentCanvases.push({ canvas: c, text: labelStep(s), isBig: false });
                 });
-                const last = document.createElement('div');
-                last.className = 'node-step target';
-                last.innerHTML = `<span class="n-num">50</span><span class="n-val" id="targetExpr">?</span>`;
-                grid.appendChild(last);
+
+                const lastCell = document.createElement('div');
+                lastCell.className = 'node-step target';
+                const cLast = document.createElement('canvas');
+                lastCell.appendChild(cLast);
+                grid.appendChild(lastCell);
+                currentCanvases.push({ canvas: cLast, text: String(FINAL_TARGET), isBig: false });
+                refreshNodeCanvases();
             }
         }
         renderLevel(currentLevelIndex);
 
         const canvas = document.getElementById('runeCanvas');
         const ctx = canvas.getContext('2d');
-        let width, height, drops = [], isUnlocked = false;
+        let width, height, drops = [];
         const runeArr = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟΩΨΔΦΣΘΞΛΓ𐤀𐤁𐤂𐤃𐤄𐤅𐤆𐤇𐤈𐤉𐤊𐤋𐤌𐤍𐤎𐤏𐤐");
 
         function resizeCanvas() {
@@ -270,12 +323,12 @@
             const lvl = LEVELS[currentLevelIndex];
             const input = answerInput.value.trim();
             const feedback = document.getElementById('feedback');
-            if (!lvl.answer) { feedback.style.color = '#888'; feedback.textContent = "LEVEL NOT CONFIGURED YET."; return; }
-            if (input === lvl.answer) {
+            if (!lvl.targetAnswer) { feedback.style.color = '#888'; feedback.textContent = "LEVEL NOT CONFIGURED YET."; return; }
+            if (input === lvl.targetAnswer) {
                 isUnlocked = true; document.body.classList.add('unlocked');
                 document.getElementById('title').textContent = "THE GATE OPENS";
-                const targetExpr = document.getElementById('targetExpr');
-                if (targetExpr) targetExpr.textContent = lvl.answer;
+                if (currentCanvases[0]) currentCanvases[0].text = lvl.targetAnswer;
+                refreshNodeCanvases();
                 feedback.style.color = '#1eff6e'; feedback.textContent = "VERIFIED. PROCEEDING...";
                 triggerShake('shake-success'); soundCorrect();
                 if (currentLevelIndex < LEVELS.length - 1) {

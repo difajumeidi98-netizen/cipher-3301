@@ -46,7 +46,7 @@
         @keyframes sigilBreath { 0%,100%{transform:scale(0.97);filter:brightness(0.95)} 50%{transform:scale(1.04);filter:brightness(1.15)} }
 
         h1 { font-family: 'Cinzel', serif; font-size: 1.2rem; letter-spacing: 4px; margin: 0 0 8px 0; font-weight: 400; }
-        .guide-box { width: 100%; font-size: 0.78rem; line-height: 1.55; color: #c7b173; background: rgba(12,12,14,0.86); border: 1px solid rgba(194,160,70,0.38); padding: 10px 14px; margin-bottom: 14px; }
+        .guide-box { width: 100%; font-size: 0.8rem; line-height: 1.55; color: #c7b173; background: rgba(12,12,14,0.86); border: 1px solid rgba(194,160,70,0.38); padding: 10px 14px; margin-bottom: 14px; }
         body.unlocked .guide-box { border-color: rgba(30,255,110,0.4); color: #6ee79c; }
 
         .thread-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; width: 100%; margin-bottom: 16px; }
@@ -62,8 +62,9 @@
         button { background: #c2a046; color: #050505; border: none; padding: 11px 32px; font-family: 'Share Tech Mono', monospace; font-weight: bold; letter-spacing: 2px; font-size: 0.9rem; cursor: pointer; }
         body.unlocked button { background: #1eff6e; color: #030304; box-shadow: 0 0 22px rgba(30,255,110,0.45); }
         #feedback { margin-top: 12px; font-size: 0.85rem; letter-spacing: 2px; min-height: 22px; }
-        .tutorial-box { margin-top: 16px; width: 100%; font-size: 0.82rem; line-height: 1.65; color: #b5b5b5; border-top: 1px solid rgba(194,160,70,0.3); padding-top: 12px; text-align: left; }
-        .tutorial-box strong { color: #d4af37; font-size: 0.88rem; }
+
+        .tutorial-wrap { margin-top: 16px; width: 100%; border-top: 1px solid rgba(194,160,70,0.3); padding-top: 12px; }
+        #tutorialCanvas { width: 100%; height: 126px; display: block; }
 
         .shake-error { animation: shakeRed 0.48s cubic-bezier(.36,.07,.19,.97) both; }
         .shake-error input, .shake-error .node-step.target { border-color: #ff3838 !important; box-shadow: 0 0 18px rgba(255,56,56,0.45) !important; }
@@ -95,20 +96,16 @@
             </div>
         </div>
         <h1 id="title">REVERSE THREADS</h1>
-        <div class="guide-box" id="guideTop">Sistem balik (COC): mulai dari nilai akhir di kotak terakhir, lalu <b>balikkan tiap operasi mundur ke kotak pertama (?)</b>.</div>
+        <div class="guide-box" id="guideTop">Sistem balik: mulai dari nilai akhir di kotak terakhir, lalu balikkan tiap operasi mundur ke kotak pertama (?).</div>
         <div class="thread-grid" id="threadGrid"></div>
         <input type="text" id="answer" placeholder="INITIAL (?)" autocomplete="off">
         <button id="submitBtn" onclick="verify()">SUBMIT</button>
         <div id="feedback"></div>
-        <div class="tutorial-box" id="tutorialBottom">
-            <strong>Tutorial:</strong><br>
-            1. <code>+</code> ↔ <code>-</code> dan <code>×</code> ↔ <code>÷</code> saat dibalik mundur.<br>
-            2. <code>√( )</code> ↔ <code>( )²</code> saat dibalik mundur.<br>
-            3. Persen mundur: jika maju dikali <code>(1 + p%)</code>, mundur dibagi <code>(1 + p%)</code>.<br>
-            4. Fokus layar dijaga dengan veil blur saat pindah aplikasi.
+        <div class="tutorial-wrap">
+            <canvas id="tutorialCanvas"></canvas>
         </div>
-    </div>
-        <script>
+            </div>
+                <script>
         window.addEventListener('blur', () => document.body.classList.add('app-blur'));
         window.addEventListener('focus', () => document.body.classList.remove('app-blur'));
         document.addEventListener('visibilitychange', () => {
@@ -128,13 +125,13 @@
         const SECRET_INITIAL = 418;
         const threadSteps = [
             {kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},{kind:"div",val:4},
-            {kind:"sqrt",val:0},{kind:"add",val:97},{kind:"pow2",val:0},{kind:"sub",val:4820},{kind:"div",val:12},
+            {kind:"sqrt",val:2},{kind:"add",val:97},{kind:"pow",val:2},{kind:"sub",val:4820},{kind:"div",val:12},
             {kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},{kind:"div",val:5},
-            {kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:0},{kind:"add",val:73},
-            {kind:"pow2",val:0},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},
-            {kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:0},
+            {kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:2},{kind:"add",val:73},
+            {kind:"pow",val:2},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},
+            {kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:2},
             {kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},{kind:"div",val:4},
-            {kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow2",val:0},{kind:"div",val:50},
+            {kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow",val:2},{kind:"div",val:50},
             {kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},{kind:"pctAdd",val:18},
             {kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}
         ];
@@ -146,8 +143,8 @@
             if (s.kind === "div") return `÷${s.val}`;
             if (s.kind === "pctAdd") return `+${s.val}%`;
             if (s.kind === "pctSub") return `-${s.val}%`;
-            if (s.kind === "sqrt") return `√( )`;
-            if (s.kind === "pow2") return `( )²`;
+            if (s.kind === "sqrt") return `√${s.val}`;
+            if (s.kind === "pow") return `^${s.val}`;
             return `+0`;
         }
 
@@ -160,8 +157,8 @@
                 else if (s.kind === "div") acc = acc / s.val;
                 else if (s.kind === "pctAdd") acc = acc * (1 + s.val / 100);
                 else if (s.kind === "pctSub") acc = acc * (1 - s.val / 100);
-                else if (s.kind === "sqrt") acc = Math.sqrt(Math.max(0, acc));
-                else if (s.kind === "pow2") acc = Math.pow(acc, 2);
+                else if (s.kind === "sqrt") acc = Math.pow(Math.max(0, acc), 1 / (s.val || 2));
+                else if (s.kind === "pow") acc = Math.pow(acc, s.val || 2);
             }
             return Math.round(acc);
         }
@@ -170,28 +167,67 @@
 
         function drawAntiOcrText(canvas, text, color, isBig = false) {
             const ctx = canvas.getContext('2d');
-            const w = canvas.width = 140, h = canvas.height = 42;
+            const w = canvas.width = 180, h = canvas.height = 54;
             ctx.clearRect(0, 0, w, h);
-
-            ctx.font = `${isBig ? 'bold 21px' : 'bold 16px'} "Share Tech Mono", monospace`;
+            ctx.font = `${isBig ? 'bold 28px' : 'bold 22px'} "Share Tech Mono", monospace`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
 
-            ctx.fillStyle = color;
             const chars = Array.from(text);
-            const stepW = Math.min(16, 114 / Math.max(1, chars.length));
+            const stepW = Math.min(22, 152 / Math.max(1, chars.length));
             const startX = w / 2 - ((chars.length - 1) * stepW) / 2;
+
             chars.forEach((ch, idx) => {
-                const jy = Math.sin(idx * 2.5 + text.length) * 1.1;
-                ctx.fillText(ch, startX + idx * stepW, h / 2 + jy);
+                const jy = Math.sin(idx * 2.4 + text.length) * 1.2;
+                const x = startX + idx * stepW;
+                const y = h / 2 + jy;
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+                ctx.strokeText(ch, x, y);
+                ctx.fillStyle = color;
+                ctx.fillText(ch, x, y);
             });
 
-            ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+            ctx.strokeStyle = 'rgba(0,0,0,0.28)';
             ctx.lineWidth = 1;
-            for (let y = 5; y < h; y += 8) {
+            for (let y = 8; y < h; y += 14) {
                 ctx.beginPath();
-                ctx.moveTo(0, y + (Math.random() - 0.5));
-                ctx.lineTo(w, y + (Math.random() - 0.5));
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawTutorialCanvas() {
+            const tc = document.getElementById('tutorialCanvas');
+            if (!tc) return;
+            const ctx = tc.getContext('2d');
+            const w = tc.width = 520, h = tc.height = 148;
+            ctx.clearRect(0, 0, w, h);
+
+            const lines = [
+                "Tutorial:",
+                "1. Balik + <-> - dan x <-> : saat mundur.",
+                "2. Balik √2 <-> ^2 saat mundur.",
+                "3. Persen mundur: maju *(1+p%), mundur /(1+p%).",
+                "4. Veil blur aktif saat pindah aplikasi."
+            ];
+
+            lines.forEach((line, i) => {
+                ctx.font = i === 0 ? 'bold 19px "Share Tech Mono", monospace' : '16px "Share Tech Mono", monospace';
+                ctx.fillStyle = i === 0 ? '#d4af37' : '#b8b8b8';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                const y = 4 + i * 27;
+                ctx.fillText(line, 4, y + Math.sin(i * 1.7) * 0.8);
+            });
+
+            ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+            ctx.lineWidth = 1;
+            for (let y = 12; y < h; y += 18) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
                 ctx.stroke();
             }
         }
@@ -206,6 +242,7 @@
         function refreshNodeCanvases() {
             const color = isUnlocked ? '#1eff6e' : '#f6eed6';
             currentCanvases.forEach(({ canvas, text, isBig }) => drawAntiOcrText(canvas, text, color, isBig));
+            drawTutorialCanvas();
         }
 
         function renderLevel(index) {
@@ -244,11 +281,14 @@
                 const cLast = document.createElement('canvas');
                 lastCell.appendChild(cLast);
                 grid.appendChild(lastCell);
-                currentCanvases.push({ canvas: cLast, text: String(FINAL_TARGET), isBig: false });
+                currentCanvases.push({ canvas: cLast, text: String(FINAL_TARGET), isBig: true });
                 refreshNodeCanvases();
             }
         }
         renderLevel(currentLevelIndex);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => refreshNodeCanvases());
+        }
 
         const canvas = document.getElementById('runeCanvas');
         const ctx = canvas.getContext('2d');

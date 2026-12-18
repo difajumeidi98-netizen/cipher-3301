@@ -28,16 +28,10 @@ body.sigil-lit .cross-v{height:98px;opacity:1}body.sigil-lit .cross-h{width:68px
 h1{font-family:'Cinzel',serif;font-size:1.2rem;letter-spacing:4px;margin:2px 0 6px;font-weight:400}
 .guide-box{width:100%;font-size:.78rem;line-height:1.6;color:#cbb57a;background:rgba(10,10,13,.92);border:1px solid rgba(194,160,70,.35);border-radius:6px;padding:10px 12px;margin-bottom:10px}
 .inter-chain{position:relative;width:100%;padding:12px 10px;border-radius:8px;background:linear-gradient(180deg,rgba(14,13,10,.72),rgba(6,6,8,.88));border:1px solid rgba(194,160,70,.24);box-shadow:inset 0 0 24px rgba(0,0,0,.75)}
-.inter-chain::before{content:"";position:absolute;inset:6px;border:1px dashed rgba(194,160,70,.16);border-radius:6px;pointer-events:none}
 .thread-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 7px;width:100%;margin-bottom:14px}
-.node-step{position:relative;background:linear-gradient(180deg,#181412,#070709);border:1px solid rgba(194,160,70,.48);clip-path:polygon(0 10%,84% 10%,100% 50%,84% 90%,0 90%,10% 50%);padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center;transition:transform .25s var(--ease),border-color .25s ease}
-.node-step::after{content:"";position:absolute;right:-7px;top:50%;width:7px;height:2px;background:rgba(194,160,70,.42);transform:translateY(-50%);pointer-events:none}
-.node-step:nth-child(5n)::after{display:none}
-.node-step.rev{clip-path:polygon(100% 10%,16% 10%,0 50%,16% 90%,100% 90%,90% 50%)}
-.node-step.rev::after{left:-7px;right:auto}
-.node-step.target{background:rgba(194,160,70,.14);border:1px solid #d4af37;clip-path:none;border-radius:6px}
-.node-step.ok-only{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.35)}
-.node-step canvas{width:100%;height:32px;display:block}
+.node-step{position:relative;background:linear-gradient(180deg,#181412,#070709);border:1px solid rgba(194,160,70,.48);clip-path:polygon(0 10%,84% 10%,100% 50%,84% 90%,0 90%,10% 50%);padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center}
+.node-step.rev{clip-path:polygon(100% 10%,16% 10%,0 50%,16% 90%,100% 90%,90% 50%)}.node-step.target{background:rgba(194,160,70,.14);border:1px solid #d4af37;clip-path:none;border-radius:6px}
+.node-step.ok-only{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.35)}.node-step canvas{width:100%;height:32px;display:block}
 input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;padding:10px;text-align:center;font-family:'Share Tech Mono',monospace;letter-spacing:2px;font-size:.92rem;outline:none;border-radius:4px}
 #answer{width:100%;max-width:250px;margin:4px 0 12px}
 .primary-btn{background:var(--gold);color:#050505;border:none;padding:10px 22px;font-family:'Share Tech Mono',monospace;font-weight:bold;letter-spacing:1.5px;font-size:.82rem;cursor:pointer;border-radius:4px}
@@ -45,7 +39,23 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
 #feedback{margin:10px 0 6px;font-size:.85rem;letter-spacing:2px;min-height:22px}
 .tutorial-wrap{margin-top:16px;width:100%;border-top:1px solid rgba(194,160,70,.28);padding-top:14px;text-align:left}
 .tutorial-list{margin:0;padding-left:18px;font-size:.78rem;line-height:1.75;color:#c7b996}
-#recallSection{display:none;width:100%}.recall-bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-bottom:14px;padding:9px;background:rgba(12,12,16,.84);border:1px solid rgba(194,160,70,.3);border-radius:6px}
+
+/* 2 Card Logo Animasi 2D Kartun (Shuffle & Recall Terpisah) */
+#recallSection{display:none;width:100%}
+.mode-hub{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;margin-bottom:14px}
+.logo-card{position:relative;background:linear-gradient(165deg,#1d1911,#0a0a0e);border:2px solid rgba(194,160,70,.55);border-radius:14px;padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.55);transition:transform .28s var(--ease),border-color .25s ease,box-shadow .25s ease;overflow:hidden}
+.logo-card:hover{transform:translateY(-5px) scale(1.02);border-color:var(--gold2);box-shadow:0 12px 28px rgba(194,160,70,.24)}
+.logo-card:active{transform:scale(.96)}
+.logo-card.active{border-color:var(--neon);box-shadow:0 0 20px rgba(30,255,110,.25)}
+.toon-badge{width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#f5e8c4,#cbb06a);color:#14120e;display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px solid #09090c;box-shadow:0 4px 0 #09090c;animation:toonBob 2.6s ease-in-out infinite}
+.logo-card:nth-child(2) .toon-badge{animation-delay:.35s}
+@keyframes toonBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.logo-title{font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;letter-spacing:2px;color:var(--gold2)}
+.logo-sub{font-size:.7rem;color:#b8a572}
+.recall-stage{display:none;animation:stageIn .36s var(--ease)}
+.recall-stage.open{display:block}
+@keyframes stageIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.recall-bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-bottom:14px;padding:9px;background:rgba(12,12,16,.84);border:1px solid rgba(194,160,70,.3);border-radius:6px}
 .timer-pill{border:1px solid rgba(194,160,70,.45);padding:5px 10px;font-size:.75rem;border-radius:4px;background:#07070a}
 .deck-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%;margin-bottom:14px}
 .card-tile{background:linear-gradient(160deg,#faf5e8,#e6dcc3);color:#151515;border:1px solid rgba(212,175,55,.65);border-radius:6px;padding:15px 3px 4px;min-height:66px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
@@ -72,7 +82,7 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
   <div id="threadSection">
     <div class="guide-box">Mulai dari nilai akhir di kotak terakhir, lalu balikkan setiap operasi secara berurutan ke kotak awal (?).</div>
     <div class="inter-chain"><div class="thread-grid" id="threadGrid"></div></div>
-    <input type="text" id="answer" placeholder="KUNCI AWAL (?)" autocomplete="off"><br>
+    <input type="text" id="answer" placeholder="JAWAB" autocomplete="off"><br>
     <button class="primary-btn" id="submitBtn" onclick="verify()">SUBMIT</button>
     <div class="tutorial-wrap">
       <div style="font-size:.8rem;color:#d4af37;margin-bottom:6px;">Tutorial:</div>
@@ -84,90 +94,49 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
     </div>
   </div>
   <div id="recallSection">
-    <div class="guide-box">52 kartu unik diacak. Hafalkan saat <b>Shuffle</b>, lalu klik <b>Recall</b> untuk menyusun ulang posisi 1–52.</div>
-    <div class="recall-bar">
-      <label style="font-size:.74rem;">Menit: <input type="number" id="shuffleMinutes" value="5" min="1" max="60" style="width:54px;padding:5px;"></label>
-      <div class="timer-pill" id="shuffleTimer">Shuffle: ( 05:00 )</div>
-      <div class="timer-pill" id="recallTimer">Recall: ( ?? )</div>
-      <button class="primary-btn" onclick="startShuffle()">SHUFFLE</button>
-      <button class="primary-btn" onclick="startRecall()">RECALL</button>
+    <div class="guide-box">Pilih kartu logo di bawah untuk masuk ke mode <b>Shuffle</b> (hafal 52 kartu) atau <b>Recall</b> (susun ulang 1–52).</div>
+    <div class="mode-hub">
+      <button type="button" class="logo-card" id="cardShuffle" onclick="enterRecallMode('shuffle')">
+        <div class="toon-badge">🃏</div>
+        <div class="logo-title">SHUFFLE</div>
+        <div class="logo-sub">Acak &amp; Hafalkan</div>
+      </button>
+      <button type="button" class="logo-card" id="cardRecall" onclick="enterRecallMode('recall')">
+        <div class="toon-badge">🧠</div>
+        <div class="logo-title">RECALL</div>
+        <div class="logo-sub">Susun 1–52</div>
+      </button>
     </div>
-    <div class="deck-grid" id="deckGrid"></div>
-    <div class="picker-box">
-      <div class="picker-head"><span>Slot #<span id="activeSlotLabel">1</span> / 52</span><button type="button" class="primary-btn ghost" style="padding:4px 10px;font-size:.7rem;" onclick="clearActiveSlot()">CLEAR SLOT</button></div>
-      <div class="picker-grid" id="pickerGrid"></div>
+    <div class="recall-stage" id="recallStage">
+      <div class="recall-bar">
+        <label style="font-size:.74rem;">Menit: <input type="number" id="shuffleMinutes" value="5" min="1" max="60" style="width:54px;padding:5px;"></label>
+        <div class="timer-pill" id="shuffleTimer">Shuffle: ( 05:00 )</div>
+        <div class="timer-pill" id="recallTimer">Recall: ( ?? )</div>
+        <button class="primary-btn" onclick="startShuffle()">ACAK ULANG</button>
+        <button class="primary-btn" onclick="startRecall()">MULAI RECALL</button>
+      </div>
+      <div class="deck-grid" id="deckGrid"></div>
+      <div class="picker-box">
+        <div class="picker-head"><span>Slot #<span id="activeSlotLabel">1</span> / 52</span><button type="button" class="primary-btn ghost" style="padding:4px 10px;font-size:.7rem;" onclick="clearActiveSlot()">CLEAR SLOT</button></div>
+        <div class="picker-grid" id="pickerGrid"></div>
+      </div>
+      <button class="primary-btn" onclick="verifyRecall()">SUBMIT RECALL</button>
     </div>
-    <button class="primary-btn" onclick="verifyRecall()">SUBMIT RECALL</button>
   </div>
   <div id="feedback"></div>
   <div class="bottom-nav"><button class="nav-btn" id="prevBtn" onclick="changeLevel(-1)">← KEMBALI</button><button class="nav-btn" id="nextBtn" onclick="changeLevel(1)">NEXT →</button></div>
-                                                                                                                                                                                                                       </div>
-    <script>
+                                </div>
+                                                                                                            <script>
 addEventListener('blur',()=>document.body.classList.add('app-blur'));
 addEventListener('focus',()=>document.body.classList.remove('app-blur'));
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('app-blur',document.hidden));
-
 let audioCtx=null;
-function unlockAudio(){
-  const C=AudioContext||webkitAudioContext;if(!C)return null;
-  if(!audioCtx)audioCtx=new C();
-  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
-  return audioCtx;
-}
+function unlockAudio(){const C=AudioContext||webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx;}
 addEventListener('pointerdown',unlockAudio,{passive:true});
-
-function playTone(fs,d=.2,t='triangle',g=.16){
-  const ctx=unlockAudio();if(!ctx)return;
-  const now=ctx.currentTime;
-  fs.forEach((f,i)=>{
-    const o=ctx.createOscillator(),gn=ctx.createGain();
-    o.type=t;o.frequency.setValueAtTime(f,now+i*.085);
-    gn.gain.setValueAtTime(.001,now+i*.085);
-    gn.gain.linearRampToValueAtTime(g,now+i*.085+.02);
-    gn.gain.exponentialRampToValueAtTime(.0008,now+i*.085+d);
-    o.connect(gn);gn.connect(ctx.destination);
-    o.start(now+i*.085);o.stop(now+i*.085+d+.05);
-  });
-}
-const soundCorrect=()=>playTone([523.25,659.25,783.99],.26,'sine',.18);
-const soundWrong=()=>playTone([190,110],.3,'sawtooth',.16);
-const soundNav=()=>playTone([620,740],.08,'triangle',.11);
-const soundClick=()=>playTone([540],.06,'triangle',.09);
-
-['☽','ᛉ','☉','ᛟ','☥','⛧','☾','ᚦ','❖','ᚨ','✦','ᚱ'].forEach((s,i,a)=>{
-  const e=document.createElement('span'),ang=i/a.length*360;
-  e.textContent=s;e.style.transform=`rotate(${ang}deg) translate(58px) rotate(${-ang}deg) translate(-50%,-50%)`;
-  runeOrbit.appendChild(e);
-});
-
-(()=>{
-  const c=runeCanvas,ctx=c.getContext('2d');
-  const mix=[...'ꦲꦤꦕꦫꦏꦢꦠꦱꦮꦭꦥꦝꦗꦪꦚꦩꦒꦧꦛꦔᮃᮄᮅᮆᮇᮈᮉᮊᮌᮍᮎᮏᮑᮒᮓᮔᮕᮘᮙᮚᮛᮜᮝᮞᮠᚠᚦᚨᚱΩΨΔΦ'];
-  let st=[];const cw=26;
-  const rs=()=>{
-    const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
-    c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-    st=Array.from({length:Math.max(12,Math.ceil(w/cw))},(_,i)=>({
-      x:i*cw+cw/2,y:Math.random()*h,sp:.95+Math.random()*1.65,
-      sz:22+Math.floor(Math.random()*14),g:mix[Math.random()*mix.length|0],
-      a:.28+Math.random()*.38,ft:Math.random()*35|0
-    }));
-  };
-  const tk=()=>{
-    const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    for(const s of st){
-      if(--s.ft<=0){s.g=mix[Math.random()*mix.length|0];s.ft=18+Math.random()*42|0;}
-      ctx.font=`700 ${s.sz}px "Cinzel","Share Tech Mono",serif`;
-      ctx.fillStyle=`rgba(218,182,88,${s.a})`;
-      ctx.fillText(s.g,s.x,s.y);
-      s.y+=s.sp;if(s.y>h+40){s.y=-40;s.sz=22+Math.floor(Math.random()*14);}
-    }
-    requestAnimationFrame(tk);
-  };
-  rs();addEventListener('resize',rs);requestAnimationFrame(tk);
-})();
-
+function playTone(fs,d=.2,t='triangle',g=.16){const ctx=unlockAudio();if(!ctx)return;const now=ctx.currentTime;fs.forEach((f,i)=>{const o=ctx.createOscillator(),gn=ctx.createGain();o.type=t;o.frequency.setValueAtTime(f,now+i*.085);gn.gain.setValueAtTime(.001,now+i*.085);gn.gain.linearRampToValueAtTime(g,now+i*.085+.02);gn.gain.exponentialRampToValueAtTime(.0008,now+i*.085+d);o.connect(gn);gn.connect(ctx.destination);o.start(now+i*.085);o.stop(now+i*.085+d+.05);});}
+const soundCorrect=()=>playTone([523.25,659.25,783.99],.26,'sine',.18),soundWrong=()=>playTone([190,110],.3,'sawtooth',.16),soundNav=()=>playTone([620,740],.08,'triangle',.11),soundClick=()=>playTone([540],.06,'triangle',.09);
+['☽','ᛉ','☉','ᛟ','☥','⛧','☾','ᚦ','❖','ᚨ','✦','ᚱ'].forEach((s,i,a)=>{const e=document.createElement('span'),ang=i/a.length*360;e.textContent=s;e.style.transform=`rotate(${ang}deg) translate(58px) rotate(${-ang}deg) translate(-50%,-50%)`;runeOrbit.appendChild(e);});
+(()=>{const c=runeCanvas,ctx=c.getContext('2d'),mix=[...'ꦲꦤꦕꦫꦏꦢꦠꦱꦮꦭꦥꦝꦗꦪꦚꦩꦒꦧꦛꦔᮃᮄᮅᮆᮇᮈᮉᮊᮌᮍᮎᮏᮑᮒᮓᮔᮕᮘᮙᮚᮛᮜᮝᮞᮠᚠᚦᚨᚱΩΨΔΦ'];let st=[];const cw=26,rs=()=>{const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);st=Array.from({length:Math.max(12,Math.ceil(w/cw))},(_,i)=>({x:i*cw+cw/2,y:Math.random()*h,sp:.95+Math.random()*1.65,sz:22+Math.floor(Math.random()*14),g:mix[Math.random()*mix.length|0],a:.28+Math.random()*.38,ft:Math.random()*35|0}));},tk=()=>{const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);ctx.textAlign='center';ctx.textBaseline='middle';for(const s of st){if(--s.ft<=0){s.g=mix[Math.random()*mix.length|0];s.ft=18+Math.random()*42|0;}ctx.font=`700 ${s.sz}px "Cinzel","Share Tech Mono",serif`;ctx.fillStyle=`rgba(218,182,88,${s.a})`;ctx.fillText(s.g,s.x,s.y);s.y+=s.sp;if(s.y>h+40){s.y=-40;s.sz=22+Math.floor(Math.random()*14);}}requestAnimationFrame(tk);};rs();addEventListener('resize',rs);requestAnimationFrame(tk);})();
 const SECRET_INITIAL=418;
 const threadSteps=[{kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},{kind:"div",val:4},{kind:"sqrt",val:2},{kind:"add",val:97},{kind:"pow",val:2},{kind:"sub",val:4820},{kind:"div",val:12},{kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},{kind:"div",val:5},{kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:2},{kind:"add",val:73},{kind:"pow",val:2},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},{kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:2},{kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},{kind:"div",val:4},{kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow",val:2},{kind:"div",val:50},{kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},{kind:"pctAdd",val:18},{kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}];
 const labelStep=s=>s.kind==="add"?`+${s.val}`:s.kind==="sub"?`-${s.val}`:s.kind==="mul"?`×${s.val}`:s.kind==="div"?`÷${s.val}`:s.kind==="pctAdd"?`+${s.val}%`:s.kind==="pctSub"?`-${s.val}%`:s.kind==="sqrt"?`√${s.val}`:s.kind==="pow"?`^${s.val}`:"+0";
@@ -180,6 +149,14 @@ function updateNavButtons(){prevBtn.disabled=currentLevelIndex<=0;nextBtn.disabl
 function changeLevel(d){const n=currentLevelIndex+d;if(n<0||n>=LEVELS.length||(d>0&&(!solvedLevels.has(currentLevelIndex)||n>maxUnlockedIndex)))return;soundNav();currentLevelIndex=n;renderLevel(n);}
 function drawAntiOcrText(c,t,col,big=false){const ctx=c.getContext('2d'),w=c.width=180,h=c.height=54;ctx.clearRect(0,0,w,h);ctx.font=`${big?'bold 28px':'bold 22px'} "Share Tech Mono",monospace`;ctx.textAlign='center';ctx.textBaseline='middle';const ch=[...t],sw=Math.min(22,152/Math.max(1,ch.length)),sx=w/2-((ch.length-1)*sw)/2;ch.forEach((k,i)=>{const x=sx+i*sw,y=h/2+Math.sin(i*2.4+t.length)*1.2;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(k,x,y);ctx.fillStyle=col;ctx.fillText(k,x,y);});}
 function refreshNodeCanvases(solvedHere){currentCanvases.forEach(({canvas,text,isBig,isFirst})=>drawAntiOcrText(canvas,text,solvedHere&&isFirst?'#1eff6e':'#f6eed6',isBig));}
+function enterRecallMode(mode){
+  soundClick();
+  recallStage.classList.add('open');
+  cardShuffle.classList.toggle('active',mode==='shuffle');
+  cardRecall.classList.toggle('active',mode==='recall');
+  if(mode==='shuffle')startShuffle();
+  else startRecall();
+}
 function renderLevel(i){
   const l=LEVELS[i],solvedHere=solvedLevels.has(i);
   document.body.classList.toggle('sigil-lit',solvedHere);
@@ -195,7 +172,11 @@ function renderLevel(i){
     currentCanvases.push({canvas:cl,text:String(FINAL_TARGET),isBig:true,isFirst:false});
     refreshNodeCanvases(solvedHere);
   }else if(l.type==='recall'){
-    if(shuffledDeck.length!==52)startShuffle();else{renderDeckGrid();renderPicker();}
+    recallStage.classList.remove('open');
+    cardShuffle.classList.remove('active');
+    cardRecall.classList.remove('active');
+    if(shuffledDeck.length!==52){shuffledDeck=[...FULL_DECK];for(let k=51;k>0;k--){const j=Math.random()*(k+1)|0;[shuffledDeck[k],shuffledDeck[j]]=[shuffledDeck[j],shuffledDeck[k]];}}
+    renderDeckGrid();renderPicker();updateTimers();
   }else threadGrid.innerHTML='<div style="grid-column:1/-1;padding:24px;border:1px dashed rgba(194,160,70,.3);color:#888;font-size:.8rem;">SLOT KOSONG - SIAP DIISI</div>';
   updateNavButtons();
 }
@@ -212,7 +193,7 @@ function clearActiveSlot(){soundClick();recallSlots[activeSlot]=null;renderDeckG
 function renderDeckGrid(){deckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=recallPhase?recallSlots[i]:shuffledDeck[i],t=document.createElement('div');t.className=`card-tile ${!sh?'empty':''} ${recallPhase&&i===activeSlot?'active-slot':''}`;t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):'<span class="face">?</span>'}`;if(recallPhase)t.onclick=()=>{soundClick();activeSlot=i;activeSlotLabel.textContent=i+1;renderDeckGrid();};deckGrid.appendChild(t);}activeSlotLabel.textContent=activeSlot+1;}
 function renderPicker(){pickerGrid.innerHTML='';const used=new Set(recallSlots.filter(Boolean).map(c=>c.code));FULL_DECK.forEach(card=>{const b=document.createElement('button');b.type='button';b.className=`pick-chip ${used.has(card.code)?'used':''}`;b.innerHTML=cardToSvgHtml(card.code);b.onclick=()=>{soundClick();if(!recallPhase)startRecall();recallSlots[activeSlot]=card;const ne=recallSlots.findIndex((v,idx)=>idx>activeSlot&&!v);activeSlot=ne!==-1?ne:(activeSlot+1)%52;renderDeckGrid();renderPicker();};pickerGrid.appendChild(b);});}
 function verifyRecall(){clearInterval(recallInterval);let ok=0;for(let i=0;i<52;i++)if(recallSlots[i]?.code===shuffledDeck[i]?.code)ok++;if(ok===52){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent=`BENAR 52/52 (${fmtTime(recallSec)})`;soundCorrect();triggerShake('shake-success');updateNavButtons();}else{feedback.style.color='#ff4242';feedback.textContent=`SKOR ${ok}/52 (${fmtTime(recallSec)})`;soundWrong();triggerShake('shake-error');}}
-function verify(){const l=LEVELS[currentLevelIndex],inp=answer.value.trim();if(!l.targetAnswer){feedback.style.color='#888';feedback.textContent='LEVEL BELUM DIATUR.';return;}if(inp===l.targetAnswer){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent='BENAR.';soundCorrect();triggerShake('shake-success');renderLevel(currentLevelIndex);}else{feedback.style.color='#ff4242';feedback.textContent=inp?'KUNCI SALAH.':'MASUKKAN KUNCI.';soundWrong();triggerShake('shake-error');}}
+function verify(){const l=LEVELS[currentLevelIndex],inp=answer.value.trim();if(!l.targetAnswer){feedback.style.color='#888';feedback.textContent='LEVEL BELUM DIATUR.';return;}if(inp===l.targetAnswer){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent='JAWAB BENAR.';soundCorrect();triggerShake('shake-success');renderLevel(currentLevelIndex);}else{feedback.style.color='#ff4242';feedback.textContent=inp?'JAWAB SALAH.':'MASUKKAN JAWAB.';soundWrong();triggerShake('shake-error');}}
 renderLevel(0);
 </script>
 </body></html>

@@ -12,17 +12,6 @@ body{background:#030304;color:var(--gold);font-family:'Share Tech Mono',monospac
 body.app-blur{filter:blur(18px) brightness(.32)}
 #runeCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.92;pointer-events:none}
 .vignette{position:fixed;inset:0;background:radial-gradient(circle at center,transparent 16%,rgba(0,0,0,.9) 95%);z-index:1;pointer-events:none}
-
-/* Salib Besar Smooth (GPU-only, Anti-Lag) */
-#horrorFx{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;will-change:opacity}
-#horrorFx.show{opacity:1;visibility:visible}
-.skull-burst{font-size:6rem;filter:drop-shadow(0 0 24px rgba(241,211,122,.85));transform:translateZ(0);will-change:transform,opacity}
-.big-cross{position:absolute;font-size:8.6rem;color:var(--gold2);text-shadow:0 0 32px rgba(241,211,122,.9);opacity:0;transform:translate3d(0,32px,.75);will-change:transform,opacity}
-#horrorFx.show .skull-burst{animation:skullSmooth 1.2s var(--ease) forwards}
-#horrorFx.show .big-cross{animation:crossSmooth 1.5s var(--ease) .18s forwards}
-@keyframes skullSmooth{0%{opacity:0;transform:translate3d(0,8px,0) scale(.55)}35%{opacity:1;transform:translate3d(0,0,0) scale(1.08)}100%{opacity:0;transform:translate3d(0,-14px,0) scale(1.45)}}
-@keyframes crossSmooth{0%{opacity:0;transform:translate3d(0,36px,0) scale(.75)}35%{opacity:1;transform:translate3d(0,0,0) scale(1)}100%{opacity:0;transform:translate3d(0,-20px,0) scale(1.16)}}
-
 .container{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px;gap:10px}
 .level-label{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:6px;margin-bottom:4px}
 .symbol-wrapper{position:relative;width:142px;height:142px;margin:6px auto 12px;display:flex;align-items:center;justify-content:center}
@@ -38,8 +27,6 @@ body.sigil-lit .cross-v{height:98px;opacity:1}body.sigil-lit .cross-h{width:68px
 @keyframes spinS{to{transform:rotate(360deg)}}
 h1{font-family:'Cinzel',serif;font-size:1.2rem;letter-spacing:4px;margin:2px 0 6px;font-weight:400}
 .guide-box{width:100%;font-size:.78rem;line-height:1.6;color:#cbb57a;background:rgba(10,10,13,.92);border:1px solid rgba(194,160,70,.35);border-radius:6px;padding:10px 12px;margin-bottom:10px}
-
-/* Inter-chain CSS (Rantai penghubung antar soal & baris) */
 .inter-chain{position:relative;width:100%;padding:12px 10px;border-radius:8px;background:linear-gradient(180deg,rgba(14,13,10,.72),rgba(6,6,8,.88));border:1px solid rgba(194,160,70,.24);box-shadow:inset 0 0 24px rgba(0,0,0,.75)}
 .inter-chain::before{content:"";position:absolute;inset:6px;border:1px dashed rgba(194,160,70,.16);border-radius:6px;pointer-events:none}
 .thread-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 7px;width:100%;margin-bottom:14px}
@@ -51,7 +38,6 @@ h1{font-family:'Cinzel',serif;font-size:1.2rem;letter-spacing:4px;margin:2px 0 6
 .node-step.target{background:rgba(194,160,70,.14);border:1px solid #d4af37;clip-path:none;border-radius:6px}
 .node-step.ok-only{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.35)}
 .node-step canvas{width:100%;height:32px;display:block}
-
 input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;padding:10px;text-align:center;font-family:'Share Tech Mono',monospace;letter-spacing:2px;font-size:.92rem;outline:none;border-radius:4px}
 #answer{width:100%;max-width:250px;margin:4px 0 12px}
 .primary-btn{background:var(--gold);color:#050505;border:none;padding:10px 22px;font-family:'Share Tech Mono',monospace;font-weight:bold;letter-spacing:1.5px;font-size:.82rem;cursor:pointer;border-radius:4px}
@@ -79,7 +65,6 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
 </head>
 <body>
 <canvas id="runeCanvas"></canvas><div class="vignette"></div>
-<div id="horrorFx" aria-hidden="true"><div class="skull-burst">💀</div><div class="big-cross">✝</div></div>
 <div class="container" id="chamber">
   <div class="level-label" id="levelLabel">LEVEL 01 / 50</div>
   <div class="symbol-wrapper"><div class="orbit-group"><div class="rune-orbit" id="runeOrbit"></div></div><div class="sigil"><div class="core-eye"></div><div class="cross-v"></div><div class="cross-h"></div></div></div>
@@ -116,8 +101,8 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
   </div>
   <div id="feedback"></div>
   <div class="bottom-nav"><button class="nav-btn" id="prevBtn" onclick="changeLevel(-1)">← KEMBALI</button><button class="nav-btn" id="nextBtn" onclick="changeLevel(1)">NEXT →</button></div>
-                                             </div>
-      <script>
+                                                                                                                                                                                                                       </div>
+    <script>
 addEventListener('blur',()=>document.body.classList.add('app-blur'));
 addEventListener('focus',()=>document.body.classList.remove('app-blur'));
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('app-blur',document.hidden));
@@ -148,16 +133,6 @@ const soundCorrect=()=>playTone([523.25,659.25,783.99],.26,'sine',.18);
 const soundWrong=()=>playTone([190,110],.3,'sawtooth',.16);
 const soundNav=()=>playTone([620,740],.08,'triangle',.11);
 const soundClick=()=>playTone([540],.06,'triangle',.09);
-
-let horrorTimer=null;
-function triggerHorrorBurst(){
-  const fx=document.getElementById('horrorFx');
-  clearTimeout(horrorTimer);
-  fx.classList.remove('show');
-  void fx.offsetWidth;
-  fx.classList.add('show');
-  horrorTimer=setTimeout(()=>fx.classList.remove('show'),1750);
-}
 
 ['☽','ᛉ','☉','ᛟ','☥','⛧','☾','ᚦ','❖','ᚨ','✦','ᚱ'].forEach((s,i,a)=>{
   const e=document.createElement('span'),ang=i/a.length*360;
@@ -236,8 +211,8 @@ function startRecall(){soundClick();clearInterval(shuffleInterval);clearInterval
 function clearActiveSlot(){soundClick();recallSlots[activeSlot]=null;renderDeckGrid();renderPicker();}
 function renderDeckGrid(){deckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=recallPhase?recallSlots[i]:shuffledDeck[i],t=document.createElement('div');t.className=`card-tile ${!sh?'empty':''} ${recallPhase&&i===activeSlot?'active-slot':''}`;t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):'<span class="face">?</span>'}`;if(recallPhase)t.onclick=()=>{soundClick();activeSlot=i;activeSlotLabel.textContent=i+1;renderDeckGrid();};deckGrid.appendChild(t);}activeSlotLabel.textContent=activeSlot+1;}
 function renderPicker(){pickerGrid.innerHTML='';const used=new Set(recallSlots.filter(Boolean).map(c=>c.code));FULL_DECK.forEach(card=>{const b=document.createElement('button');b.type='button';b.className=`pick-chip ${used.has(card.code)?'used':''}`;b.innerHTML=cardToSvgHtml(card.code);b.onclick=()=>{soundClick();if(!recallPhase)startRecall();recallSlots[activeSlot]=card;const ne=recallSlots.findIndex((v,idx)=>idx>activeSlot&&!v);activeSlot=ne!==-1?ne:(activeSlot+1)%52;renderDeckGrid();renderPicker();};pickerGrid.appendChild(b);});}
-function verifyRecall(){clearInterval(recallInterval);let ok=0;for(let i=0;i<52;i++)if(recallSlots[i]?.code===shuffledDeck[i]?.code)ok++;if(ok===52){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent=`BENAR 52/52 (${fmtTime(recallSec)})`;soundCorrect();triggerHorrorBurst();triggerShake('shake-success');updateNavButtons();}else{feedback.style.color='#ff4242';feedback.textContent=`SKOR ${ok}/52 (${fmtTime(recallSec)})`;soundWrong();triggerShake('shake-error');}}
-function verify(){const l=LEVELS[currentLevelIndex],inp=answer.value.trim();if(!l.targetAnswer){feedback.style.color='#888';feedback.textContent='LEVEL BELUM DIATUR.';return;}if(inp===l.targetAnswer){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent='BENAR.';soundCorrect();triggerHorrorBurst();triggerShake('shake-success');renderLevel(currentLevelIndex);}else{feedback.style.color='#ff4242';feedback.textContent=inp?'KUNCI SALAH.':'MASUKKAN KUNCI.';soundWrong();triggerShake('shake-error');}}
+function verifyRecall(){clearInterval(recallInterval);let ok=0;for(let i=0;i<52;i++)if(recallSlots[i]?.code===shuffledDeck[i]?.code)ok++;if(ok===52){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent=`BENAR 52/52 (${fmtTime(recallSec)})`;soundCorrect();triggerShake('shake-success');updateNavButtons();}else{feedback.style.color='#ff4242';feedback.textContent=`SKOR ${ok}/52 (${fmtTime(recallSec)})`;soundWrong();triggerShake('shake-error');}}
+function verify(){const l=LEVELS[currentLevelIndex],inp=answer.value.trim();if(!l.targetAnswer){feedback.style.color='#888';feedback.textContent='LEVEL BELUM DIATUR.';return;}if(inp===l.targetAnswer){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent='BENAR.';soundCorrect();triggerShake('shake-success');renderLevel(currentLevelIndex);}else{feedback.style.color='#ff4242';feedback.textContent=inp?'KUNCI SALAH.':'MASUKKAN KUNCI.';soundWrong();triggerShake('shake-error');}}
 renderLevel(0);
 </script>
 </body></html>

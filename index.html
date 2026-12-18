@@ -8,80 +8,68 @@
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Share+Tech+Mono&display=swap');
 
         * { box-sizing: border-box; user-select: none; }
-        body {
-            background-color: #030304;
-            color: #c2a046;
-            font-family: 'Share Tech Mono', monospace;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            overflow-x: hidden;
-            overflow-y: auto;
-            position: relative;
-            padding: 24px 12px;
-        }
+        body { background-color: #030304; color: #c2a046; font-family: 'Share Tech Mono', monospace; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; overflow-y: auto; position: relative; padding: 24px 10px; }
         #runeCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.85; pointer-events: none; }
-        .overlay-vignette { position: fixed; inset: 0; background: radial-gradient(circle at center, transparent 15%, rgba(0, 0, 0, 0.88) 92%); z-index: 1; pointer-events: none; }
+        .overlay-vignette { position: fixed; inset: 0; background: radial-gradient(circle at center, transparent 15%, rgba(0,0,0,0.88) 92%); z-index: 1; pointer-events: none; }
         .scanlines { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 2px, rgba(0,0,0,0.22) 3px, rgba(0,0,0,0.22) 4px); opacity: 0.5; }
 
-        .container { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 12px; width: 100%; max-width: 480px; transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
-        .level-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 12px; }
-        .level-label { font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 6px; color: rgba(194, 160, 70, 0.92); text-shadow: 0 0 10px rgba(194, 160, 70, 0.35); transition: color 0.8s ease, text-shadow 0.8s ease; }
-        .level-bar { width: 120px; height: 2px; background: rgba(194, 160, 70, 0.2); margin-top: 6px; overflow: hidden; }
+        .container { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 8px; width: 100%; max-width: 520px; transition: all 0.9s cubic-bezier(0.22,1,0.36,1); }
+        .level-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
+        .level-label { font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 6px; color: rgba(194,160,70,0.92); text-shadow: 0 0 10px rgba(194,160,70,0.35); transition: color 0.8s ease; }
+        .level-bar { width: 120px; height: 2px; background: rgba(194,160,70,0.2); margin-top: 6px; overflow: hidden; }
         .level-bar-fill { height: 100%; width: 2%; background: #c2a046; box-shadow: 0 0 8px #c2a046; transition: width 0.8s ease, background 0.8s ease; }
-        body.unlocked .level-label { color: #1eff6e; text-shadow: 0 0 14px rgba(30, 255, 110, 0.5); }
+        body.unlocked .level-label { color: #1eff6e; text-shadow: 0 0 14px rgba(30,255,110,0.5); }
         body.unlocked .level-bar-fill { background: #1eff6e; box-shadow: 0 0 10px #1eff6e; }
 
-        .symbol-wrapper { position: relative; width: 170px; height: 170px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; }
+        .symbol-wrapper { position: relative; width: 165px; height: 165px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
         .orbit-group { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.9s ease, transform 1s ease; }
-        .ring-outer { position: absolute; width: 162px; height: 162px; border-radius: 50%; border: 1px dashed rgba(194, 160, 70, 0.55); animation: spinSlow 24s linear infinite; }
-        .ring-inner { position: absolute; width: 118px; height: 118px; border-radius: 50%; border: 1px solid rgba(194, 160, 70, 0.38); animation: spinRev 16s linear infinite; }
-        .rune-orbit { position: absolute; width: 146px; height: 146px; animation: spinSlow 20s linear infinite; }
-        .rune-orbit span { position: absolute; left: 50%; top: 50%; font-size: 0.95rem; color: rgba(212, 175, 55, 0.9); text-shadow: 0 0 8px rgba(194, 160, 70, 0.6); transform-origin: 0 0; }
+        .ring-outer { position: absolute; width: 158px; height: 158px; border-radius: 50%; border: 1px dashed rgba(194,160,70,0.55); animation: spinSlow 24s linear infinite; }
+        .ring-inner { position: absolute; width: 114px; height: 114px; border-radius: 50%; border: 1px solid rgba(194,160,70,0.38); animation: spinRev 16s linear infinite; }
+        .rune-orbit { position: absolute; width: 142px; height: 142px; animation: spinSlow 20s linear infinite; }
+        .rune-orbit span { position: absolute; left: 50%; top: 50%; font-size: 0.95rem; color: rgba(212,175,55,0.9); text-shadow: 0 0 8px rgba(194,160,70,0.6); transform-origin: 0 0; }
 
-        .sigil { position: relative; width: 80px; height: 135px; display: flex; align-items: center; justify-content: center; animation: sigilBreath 3.8s ease-in-out infinite; }
-        .core-eye { position: absolute; width: 12px; height: 12px; background: #c2a046; border-radius: 50%; box-shadow: 0 0 22px #c2a046, 0 0 40px rgba(194, 160, 70, 0.5); transition: all 0.8s ease; }
-        .cross-v { position: absolute; width: 5px; height: 0; background: #1eff6e; box-shadow: 0 0 18px #1eff6e, 0 0 38px rgba(30, 255, 110, 0.6); transition: height 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease; opacity: 0; top: 8px; border-radius: 2px; }
-        .cross-h { position: absolute; width: 0; height: 5px; background: #1eff6e; box-shadow: 0 0 18px #1eff6e, 0 0 38px rgba(30, 255, 110, 0.6); transition: width 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, opacity 0.7s ease; opacity: 0; bottom: 38px; border-radius: 2px; }
+        .sigil { position: relative; width: 80px; height: 132px; display: flex; align-items: center; justify-content: center; animation: sigilBreath 3.8s ease-in-out infinite; }
+        .core-eye { position: absolute; width: 12px; height: 12px; background: #c2a046; border-radius: 50%; box-shadow: 0 0 22px #c2a046, 0 0 40px rgba(194,160,70,0.5); transition: all 0.8s ease; }
+        .cross-v { position: absolute; width: 5px; height: 0; background: #1eff6e; box-shadow: 0 0 18px #1eff6e, 0 0 38px rgba(30,255,110,0.6); transition: height 1s cubic-bezier(0.22,1,0.36,1), opacity 0.7s ease; opacity: 0; top: 8px; border-radius: 2px; }
+        .cross-h { position: absolute; width: 0; height: 5px; background: #1eff6e; box-shadow: 0 0 18px #1eff6e, 0 0 38px rgba(30,255,110,0.6); transition: width 1s cubic-bezier(0.22,1,0.36,1) 0.2s, opacity 0.7s ease; opacity: 0; bottom: 36px; border-radius: 2px; }
 
         body.unlocked { color: #1eff6e; }
         body.unlocked .orbit-group { opacity: 0; transform: scale(0.8); pointer-events: none; }
         body.unlocked .core-eye { opacity: 0; transform: scale(0); }
-        body.unlocked .cross-v { height: 120px; opacity: 1; }
+        body.unlocked .cross-v { height: 118px; opacity: 1; }
         body.unlocked .cross-h { width: 78px; opacity: 1; }
 
         @keyframes spinSlow { to { transform: rotate(360deg); } }
         @keyframes spinRev { to { transform: rotate(-360deg); } }
-        @keyframes sigilBreath { 0%, 100% { transform: scale(0.97); filter: brightness(0.95); } 50% { transform: scale(1.04); filter: brightness(1.15); } }
+        @keyframes sigilBreath { 0%,100%{transform:scale(0.97);filter:brightness(0.95)} 50%{transform:scale(1.04);filter:brightness(1.15)} }
 
-        h1 { font-family: 'Cinzel', serif; font-size: 1.15rem; letter-spacing: 4px; margin: 0 0 6px 0; font-weight: 400; transition: color 0.8s ease; }
-        .guide-box { width: 100%; font-size: 0.7rem; line-height: 1.5; color: #a89560; background: rgba(10, 10, 12, 0.78); border: 1px solid rgba(194, 160, 70, 0.28); padding: 8px 12px; margin-bottom: 12px; transition: border-color 0.8s ease, color 0.8s ease; }
-        body.unlocked .guide-box { border-color: rgba(30, 255, 110, 0.35); color: #6ee79c; }
+        h1 { font-family: 'Cinzel', serif; font-size: 1.15rem; letter-spacing: 4px; margin: 0 0 6px 0; font-weight: 400; }
+        .guide-box { width: 100%; font-size: 0.7rem; line-height: 1.5; color: #b7a26a; background: rgba(12,12,14,0.84); border: 1px solid rgba(194,160,70,0.35); padding: 8px 12px; margin-bottom: 12px; }
+        body.unlocked .guide-box { border-color: rgba(30,255,110,0.38); color: #6ee79c; }
 
-        .chain-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; margin-bottom: 14px; }
-        .cell { background: rgba(8, 8, 12, 0.9); border: 1px solid rgba(194, 160, 70, 0.32); padding: 6px 3px; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; position: relative; transition: all 0.5s ease; }
-        .cell .idx { font-size: 0.52rem; color: rgba(194, 160, 70, 0.55); position: absolute; top: 2px; left: 4px; }
-        .cell .expr { font-size: 0.78rem; color: #f0e6c8; letter-spacing: 0.5px; margin-top: 6px; transform: skewX(-4deg); }
-        .cell.target { border: 1px dashed #c2a046; background: rgba(194, 160, 70, 0.08); box-shadow: 0 0 12px rgba(194, 160, 70, 0.18) inset; }
-        .cell.target .expr { font-size: 1.05rem; font-weight: bold; color: #c2a046; transform: none; }
-        body.unlocked .cell { border-color: rgba(30, 255, 110, 0.35); }
-        body.unlocked .cell.target { border: 1px solid #1eff6e; background: rgba(30, 255, 110, 0.14); box-shadow: 0 0 16px rgba(30, 255, 110, 0.35); }
-        body.unlocked .cell.target .expr { color: #1eff6e; }
+        /* CSS ala Arithmetic Threads: node panah/segitiga + konektor putus-putus */
+        .thread-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; width: 100%; margin-bottom: 14px; }
+        .node-step { position: relative; background: linear-gradient(180deg, rgba(22,20,14,0.95), rgba(8,8,10,0.95)); border: 1px solid rgba(194,160,70,0.45); clip-path: polygon(0% 12%, 82% 12%, 100% 50%, 82% 88%, 0% 88%, 10% 50%); padding: 9px 14px 9px 10px; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.5s ease; }
+        .node-step .n-num { font-size: 0.5rem; color: rgba(194,160,70,0.65); position: absolute; top: 3px; left: 10px; }
+        .node-step .n-val { font-size: 0.74rem; font-weight: bold; color: #f6eed6; letter-spacing: 0.3px; }
+        .node-step.rev { clip-path: polygon(100% 12%, 18% 12%, 0% 50%, 18% 88%, 100% 88%, 90% 50%); padding: 9px 10px 9px 14px; }
+        .node-step.target { background: rgba(194,160,70,0.16); border: 1px solid #d4af37; clip-path: none; border-radius: 6px; box-shadow: 0 0 14px rgba(194,160,70,0.28); }
+        .node-step.target .n-val { font-size: 1.05rem; color: #ffd86b; }
+        body.unlocked .node-step { border-color: rgba(30,255,110,0.45); }
+        body.unlocked .node-step.target { background: rgba(30,255,110,0.18); box-shadow: 0 0 18px rgba(30,255,110,0.45); }
+        body.unlocked .node-step.target .n-val { color: #1eff6e; }
 
-        input { width: 100%; max-width: 240px; background: rgba(8, 8, 10, 0.92); border: 1px solid rgba(194, 160, 70, 0.5); color: #fff; padding: 10px; text-align: center; font-family: 'Share Tech Mono', monospace; letter-spacing: 3px; font-size: 0.95rem; outline: none; margin-bottom: 10px; transition: all 0.4s ease; }
+        input { width: 100%; max-width: 240px; background: rgba(8,8,10,0.92); border: 1px solid rgba(194,160,70,0.55); color: #fff; padding: 10px; text-align: center; font-family: 'Share Tech Mono', monospace; letter-spacing: 3px; font-size: 0.95rem; outline: none; margin-bottom: 10px; }
         body.unlocked input { border-color: #1eff6e; color: #1eff6e; }
-        button { background: #c2a046; color: #050505; border: none; padding: 10px 30px; font-family: 'Share Tech Mono', monospace; font-weight: bold; letter-spacing: 2px; cursor: pointer; transition: all 0.4s ease; }
-        body.unlocked button { background: #1eff6e; color: #030304; box-shadow: 0 0 22px rgba(30, 255, 110, 0.45); }
-        #feedback { margin-top: 12px; font-size: 0.8rem; letter-spacing: 2px; min-height: 20px; transition: color 0.5s ease; }
-        .tutorial-box { margin-top: 14px; width: 100%; font-size: 0.68rem; line-height: 1.55; color: #7d7d7d; border-top: 1px solid rgba(194, 160, 70, 0.2); padding-top: 10px; text-align: left; }
+        button { background: #c2a046; color: #050505; border: none; padding: 10px 30px; font-family: 'Share Tech Mono', monospace; font-weight: bold; letter-spacing: 2px; cursor: pointer; }
+        body.unlocked button { background: #1eff6e; color: #030304; box-shadow: 0 0 22px rgba(30,255,110,0.45); }
+        #feedback { margin-top: 12px; font-size: 0.8rem; letter-spacing: 2px; min-height: 20px; }
+        .tutorial-box { margin-top: 14px; width: 100%; font-size: 0.68rem; line-height: 1.55; color: #858585; border-top: 1px solid rgba(194,160,70,0.25); padding-top: 10px; text-align: left; }
         .tutorial-box strong { color: #c2a046; }
 
         .shake-error { animation: shakeRed 0.48s cubic-bezier(.36,.07,.19,.97) both; }
-        .shake-error input, .shake-error .cell.target { border-color: #ff3838 !important; box-shadow: 0 0 18px rgba(255, 56, 56, 0.45) !important; }
-        .shake-success { animation: shakeGreen 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .shake-error input, .shake-error .node-step.target { border-color: #ff3838 !important; box-shadow: 0 0 18px rgba(255,56,56,0.45) !important; }
+        .shake-success { animation: shakeGreen 0.7s cubic-bezier(0.22,1,0.36,1) both; }
         @keyframes shakeRed { 10%,90%{transform:translate3d(-3px,0,0)} 20%,80%{transform:translate3d(5px,0,0)} 30%,50%,70%{transform:translate3d(-6px,0,0)} 40%,60%{transform:translate3d(6px,0,0)} }
         @keyframes shakeGreen { 0%{transform:scale(1)} 30%{transform:scale(1.02)} 60%{transform:scale(0.99)} 100%{transform:scale(1)} }
     </style>
@@ -108,18 +96,18 @@
                 <div class="cross-h"></div>
             </div>
         </div>
-        <h1 id="title">ARITHMETIC CHAIN</h1>
-        <div class="guide-box" id="guideTop">Ikuti rantai dari kotak <b>01</b> hingga <b>49</b> secara berurutan (<b>kiri ke kanan</b>, abaikan prioritas kali/bagi). Masukkan hasil akhir untuk membuka kotak <b>50</b>.</div>
-        <div class="chain-grid" id="chainGrid"></div>
+        <h1 id="title">ARITHMETIC THREADS</h1>
+        <div class="guide-box" id="guideTop">Ikuti alur zig-zag dari <b>01 → 49</b> (baris ganjil ke kanan, baris genap ke kiri). Termasuk <b>%</b>, <b>√</b>, dan <b>pangkat (²)</b>. Pembulatan ke bilangan bulat terdekat bila perlu.</div>
+        <div class="thread-grid" id="threadGrid"></div>
         <input type="text" id="answer" placeholder="FINAL VALUE" autocomplete="off">
         <button id="submitBtn" onclick="verify()">SUBMIT</button>
         <div id="feedback"></div>
         <div class="tutorial-box" id="tutorialBottom">
-            <strong>Cara Kerja (Tutorial):</strong><br>
-            1. Mulai dari angka di kotak <b>01</b>.<br>
-            2. Gunakan hasil sebelumnya untuk menjalankan operasi di kotak berikutnya (<code>+</code>, <code>-</code>, <code>×</code>, <code>÷</code>).<br>
-            3. Setiap langkah dihitung berurutan satu per satu dari <b>01 → 49</b>.<br>
-            4. Ketik angka akhir yang tepat di kolom atas untuk mengisi kotak <b>50 (?)</b>.
+            <strong>Tutorial (Bukan Jawaban):</strong><br>
+            1. <b>%</b> = persen dari nilai berjalan (contoh: <code>+15%</code> berarti <code>nilai + 0.15×nilai</code>).<br>
+            2. <b>√</b> = akar kuadrat dari nilai berjalan (<code>Math.sqrt(nilai)</code>).<br>
+            3. <b>²</b> = pangkat dua dari nilai berjalan.<br>
+            4. Hitung berurutan per langkah menuju kotak <b>50 (?)</b>.
         </div>
     </div>
         <script>
@@ -129,32 +117,55 @@
             const el = document.createElement('span');
             const angle = (i / orbitSymbols.length) * 360;
             el.textContent = sym;
-            el.style.transform = `rotate(${angle}deg) translate(73px) rotate(-${angle}deg) translate(-50%, -50%)`;
+            el.style.transform = `rotate(${angle}deg) translate(71px) rotate(-${angle}deg) translate(-50%, -50%)`;
             runeOrbit.appendChild(el);
         });
 
-        const chainSteps = [
-            {op:"",val:147},{op:"+",val:89},{op:"-",val:34},{op:"×",val:3},{op:"+",val:120},{op:"÷",val:2},{op:"-",val:58},{op:"+",val:215},{op:"×",val:2},{op:"-",val:174},
-            {op:"+",val:92},{op:"÷",val:4},{op:"×",val:5},{op:"-",val:113},{op:"+",val:248},{op:"-",val:87},{op:"×",val:2},{op:"+",val:64},{op:"÷",val:2},{op:"-",val:129},
-            {op:"+",val:311},{op:"-",val:42},{op:"×",val:3},{op:"+",val:105},{op:"÷",val:3},{op:"-",val:218},{op:"+",val:176},{op:"×",val:2},{op:"-",val:95},{op:"+",val:403},
-            {op:"÷",val:2},{op:"-",val:164},{op:"+",val:88},{op:"×",val:4},{op:"-",val:312},{op:"+",val:127},{op:"÷",val:3},{op:"+",val:259},{op:"-",val:71},{op:"×",val:2},
-            {op:"+",val:146},{op:"÷",val:2},{op:"-",val:185},{op:"+",val:334},{op:"×",val:2},{op:"-",val:211},{op:"+",val:98},{op:"÷",val:3},{op:"+",val:167}
+        // 49 langkah bervariasi: +, -, ×, ÷, %, √, ²
+        const threadSteps = [
+            {kind:"start",val:144},{kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},
+            {kind:"div",val:4},{kind:"sqrt",val:0},{kind:"add",val:97},{kind:"pow2",val:0},{kind:"sub",val:4820},
+            {kind:"div",val:12},{kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},
+            {kind:"div",val:5},{kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:0},
+            {kind:"add",val:73},{kind:"pow2",val:0},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},
+            {kind:"pctSub",val:20},{kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},
+            {kind:"sqrt",val:0},{kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},
+            {kind:"div",val:4},{kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow2",val:0},
+            {kind:"div",val:50},{kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},
+            {kind:"pctAdd",val:18},{kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}
         ];
 
-        function computeChainAnswer(steps) {
+        function labelStep(s) {
+            if (s.kind === "start") return `${s.val}`;
+            if (s.kind === "add") return `+${s.val}`;
+            if (s.kind === "sub") return `-${s.val}`;
+            if (s.kind === "mul") return `×${s.val}`;
+            if (s.kind === "div") return `÷${s.val}`;
+            if (s.kind === "pctAdd") return `+${s.val}%`;
+            if (s.kind === "pctSub") return `-${s.val}%`;
+            if (s.kind === "sqrt") return `√( )`;
+            if (s.kind === "pow2") return `( )²`;
+            return "";
+        }
+
+        function computeThreadAnswer(steps) {
             let acc = steps[0].val;
             for (let i = 1; i < steps.length; i++) {
-                const { op, val } = steps[i];
-                if (op === "+") acc += val;
-                else if (op === "-") acc -= val;
-                else if (op === "×") acc *= val;
-                else if (op === "÷") acc = Math.floor(acc / val);
+                const s = steps[i];
+                if (s.kind === "add") acc += s.val;
+                else if (s.kind === "sub") acc -= s.val;
+                else if (s.kind === "mul") acc *= s.val;
+                else if (s.kind === "div") acc = acc / s.val;
+                else if (s.kind === "pctAdd") acc = acc * (1 + s.val / 100);
+                else if (s.kind === "pctSub") acc = acc * (1 - s.val / 100);
+                else if (s.kind === "sqrt") acc = Math.sqrt(Math.max(0, acc));
+                else if (s.kind === "pow2") acc = Math.pow(acc, 2);
             }
-            return acc;
+            return String(Math.round(acc));
         }
 
         const LEVELS = [
-            { id: 1, title: "ARITHMETIC CHAIN", answer: String(computeChainAnswer(chainSteps)), hasChain: true },
+            { id: 1, title: "ARITHMETIC THREADS", answer: computeThreadAnswer(threadSteps), hasChain: true },
             ...Array.from({ length: 49 }, (_, i) => ({ id: i + 2, title: "", answer: "", hasChain: false }))
         ];
         let currentLevelIndex = 0;
@@ -168,18 +179,20 @@
             document.getElementById('answer').value = "";
             document.getElementById('feedback').textContent = "";
 
-            const grid = document.getElementById('chainGrid');
+            const grid = document.getElementById('threadGrid');
             grid.innerHTML = "";
             if (lvl.hasChain) {
-                chainSteps.forEach((s, i) => {
+                threadSteps.forEach((s, i) => {
+                    const row = Math.floor(i / 5);
+                    const isRev = row % 2 === 1;
                     const cell = document.createElement('div');
-                    cell.className = 'cell';
-                    cell.innerHTML = `<span class="idx">${String(i + 1).padStart(2, '0')}</span><span class="expr">${s.op}${s.val}</span>`;
+                    cell.className = `node-step${isRev ? ' rev' : ''}`;
+                    cell.innerHTML = `<span class="n-num">${String(i + 1).padStart(2, '0')}</span><span class="n-val">${labelStep(s)}</span>`;
                     grid.appendChild(cell);
                 });
                 const last = document.createElement('div');
-                last.className = 'cell target';
-                last.innerHTML = `<span class="idx">50</span><span class="expr" id="targetExpr">?</span>`;
+                last.className = 'node-step target';
+                last.innerHTML = `<span class="n-num">50</span><span class="n-val" id="targetExpr">?</span>`;
                 grid.appendChild(last);
             }
         }
@@ -191,8 +204,7 @@
         const runeArr = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟΩΨΔΦΣΘΞΛΓ𐤀𐤁𐤂𐤃𐤄𐤅𐤆𐤇𐤈𐤉𐤊𐤋𐤌𐤍𐤎𐤏𐤐");
 
         function resizeCanvas() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
+            width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight;
             drops = Array.from({ length: Math.floor(width / 12) }, () => {
                 const depth = Math.random();
                 return { x: Math.random() * width, y: Math.random() * height, speed: 0.55 + depth * 1.9, size: 20 + depth * 26, alpha: 0.32 + depth * 0.65, char: runeArr[Math.floor(Math.random() * runeArr.length)], changeTimer: Math.random() * 22 };
@@ -202,8 +214,7 @@
         resizeCanvas();
 
         function drawRunes() {
-            ctx.fillStyle = "rgba(3, 3, 4, 0.14)";
-            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = "rgba(3, 3, 4, 0.14)"; ctx.fillRect(0, 0, width, height);
             drops.forEach(d => {
                 ctx.font = `${d.size}px serif`;
                 ctx.fillStyle = isUnlocked ? `rgba(30, 255, 110, ${d.alpha})` : `rgba(212, 175, 55, ${d.alpha})`;
@@ -260,7 +271,6 @@
             const input = answerInput.value.trim();
             const feedback = document.getElementById('feedback');
             if (!lvl.answer) { feedback.style.color = '#888'; feedback.textContent = "LEVEL NOT CONFIGURED YET."; return; }
-
             if (input === lvl.answer) {
                 isUnlocked = true; document.body.classList.add('unlocked');
                 document.getElementById('title').textContent = "THE GATE OPENS";

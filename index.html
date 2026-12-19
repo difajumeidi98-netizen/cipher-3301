@@ -6,7 +6,7 @@
 <title>CIPHER-3301</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Share+Tech+Mono&display=swap');
-:root{--gold:#c2a046;--gold2:#f1d37a;--neon:#1eff6e;--ease:cubic-bezier(.22,1,.36,1)}
+:root{--gold:#c2a046;--gold2:#f1d37a;--neon:#1eff6e;--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{background:#030304;color:var(--gold);font-family:'Share Tech Mono',monospace;margin:0;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden;padding:26px 12px 54px;transition:filter .35s var(--ease)}
 body.app-blur{filter:blur(18px) brightness(.32)}
@@ -15,46 +15,49 @@ body.app-blur{filter:blur(18px) brightness(.32)}
 .container{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px;gap:10px}
 .level-label{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:6px;margin-bottom:4px}
 .symbol-wrapper{position:relative;width:142px;height:142px;margin:6px auto 12px;display:flex;align-items:center;justify-content:center}
-.orbit-group{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.orbit-group{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;transition:opacity .75s var(--ease),transform .9s var(--ease)}
 .rune-orbit{position:absolute;width:124px;height:124px;animation:spinS 24s linear infinite}
 .rune-orbit span{position:absolute;left:50%;top:50%;font-size:.95rem;color:rgba(241,211,122,.92);text-shadow:0 0 10px rgba(194,160,70,.5);transform-origin:0 0}
 .sigil{position:relative;width:72px;height:112px;display:flex;align-items:center;justify-content:center}
-.core-eye{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px var(--gold);transition:opacity .5s ease}
-.cross-v,.cross-h{position:absolute;background:var(--neon);box-shadow:0 0 18px var(--neon);opacity:0;border-radius:2px;transition:all .85s var(--ease)}
-.cross-v{width:5px;height:0;top:8px}.cross-h{width:0;height:5px;bottom:28px;transition-delay:.15s}
-body.sigil-lit .orbit-group,body.sigil-lit .core-eye{opacity:0;pointer-events:none}
+.core-eye{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px var(--gold);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.cross-v,.cross-h{position:absolute;background:var(--neon);box-shadow:0 0 24px rgba(30,255,110,.85);opacity:0;border-radius:3px;will-change:transform,opacity;transition:width 1s var(--ease),height 1s var(--ease),opacity .8s var(--ease)}
+.cross-v{width:5px;height:0;top:8px}.cross-h{width:0;height:5px;bottom:28px;transition-delay:.18s}
+body.sigil-lit .orbit-group,body.sigil-lit .core-eye{opacity:0;transform:scale(.75);pointer-events:none}
 body.sigil-lit .cross-v{height:98px;opacity:1}body.sigil-lit .cross-h{width:68px;opacity:1}
 @keyframes spinS{to{transform:rotate(360deg)}}
 h1{font-family:'Cinzel',serif;font-size:1.2rem;letter-spacing:4px;margin:2px 0 6px;font-weight:400}
 .guide-box{width:100%;font-size:.78rem;line-height:1.6;color:#cbb57a;background:rgba(10,10,13,.92);border:1px solid rgba(194,160,70,.35);border-radius:6px;padding:10px 12px;margin-bottom:10px}
 .inter-chain{position:relative;width:100%;padding:12px 10px;border-radius:8px;background:linear-gradient(180deg,rgba(14,13,10,.72),rgba(6,6,8,.88));border:1px solid rgba(194,160,70,.24);box-shadow:inset 0 0 24px rgba(0,0,0,.75)}
+.inter-chain::before{content:"";position:absolute;inset:6px;border:1px dashed rgba(194,160,70,.16);border-radius:6px;pointer-events:none}
 .thread-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 7px;width:100%;margin-bottom:14px}
 .node-step{position:relative;background:linear-gradient(180deg,#181412,#070709);border:1px solid rgba(194,160,70,.48);clip-path:polygon(0 10%,84% 10%,100% 50%,84% 90%,0 90%,10% 50%);padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center}
+.node-step::after{content:"";position:absolute;right:-7px;top:50%;width:7px;height:2px;background:rgba(194,160,70,.42);transform:translateY(-50%);pointer-events:none}
+.node-step:nth-child(5n)::after{display:none}
 .node-step.rev{clip-path:polygon(100% 10%,16% 10%,0 50%,16% 90%,100% 90%,90% 50%)}.node-step.target{background:rgba(194,160,70,.14);border:1px solid #d4af37;clip-path:none;border-radius:6px}
 .node-step.ok-only{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.35)}.node-step canvas{width:100%;height:32px;display:block}
 input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;padding:10px;text-align:center;font-family:'Share Tech Mono',monospace;letter-spacing:2px;font-size:.92rem;outline:none;border-radius:4px}
 #answer{width:100%;max-width:250px;margin:4px 0 12px}
+#answer.solved-input{border-color:var(--neon);color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.22)}
 .primary-btn{background:var(--gold);color:#050505;border:none;padding:10px 22px;font-family:'Share Tech Mono',monospace;font-weight:bold;letter-spacing:1.5px;font-size:.82rem;cursor:pointer;border-radius:4px}
 .primary-btn.ghost{background:#121217;color:var(--gold);border:1px solid rgba(194,160,70,.5)}
 #feedback{margin:10px 0 6px;font-size:.85rem;letter-spacing:2px;min-height:22px}
 .tutorial-wrap{margin-top:16px;width:100%;border-top:1px solid rgba(194,160,70,.28);padding-top:14px;text-align:left}
 .tutorial-list{margin:0;padding-left:18px;font-size:.78rem;line-height:1.75;color:#c7b996}
 
-/* 2 Card Logo Animasi 2D Kartun (Shuffle & Recall Terpisah) */
+/* 2 Card Logo SVG Buatan Sendiri (Tanpa Emoji & Tanpa Subteks) */
 #recallSection{display:none;width:100%}
-.mode-hub{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;margin-bottom:14px}
-.logo-card{position:relative;background:linear-gradient(165deg,#1d1911,#0a0a0e);border:2px solid rgba(194,160,70,.55);border-radius:14px;padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.55);transition:transform .28s var(--ease),border-color .25s ease,box-shadow .25s ease;overflow:hidden}
-.logo-card:hover{transform:translateY(-5px) scale(1.02);border-color:var(--gold2);box-shadow:0 12px 28px rgba(194,160,70,.24)}
-.logo-card:active{transform:scale(.96)}
-.logo-card.active{border-color:var(--neon);box-shadow:0 0 20px rgba(30,255,110,.25)}
-.toon-badge{width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#f5e8c4,#cbb06a);color:#14120e;display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px solid #09090c;box-shadow:0 4px 0 #09090c;animation:toonBob 2.6s ease-in-out infinite}
-.logo-card:nth-child(2) .toon-badge{animation-delay:.35s}
-@keyframes toonBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
-.logo-title{font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;letter-spacing:2px;color:var(--gold2)}
-.logo-sub{font-size:.7rem;color:#b8a572}
-.recall-stage{display:none;animation:stageIn .36s var(--ease)}
-.recall-stage.open{display:block}
-@keyframes stageIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.mode-hub{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;margin-bottom:16px}
+.logo-card{position:relative;background:linear-gradient(165deg,#181510,#09090d);border:1.5px solid rgba(194,160,70,.5);border-radius:14px;padding:20px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 24px rgba(0,0,0,.55);transition:transform .32s var(--ease),border-color .28s ease,box-shadow .28s ease}
+.logo-card:hover{transform:translateY(-4px);border-color:var(--gold2);box-shadow:0 14px 30px rgba(194,160,70,.2)}
+.logo-card:active{transform:scale(.97)}
+.logo-card.active{border-color:var(--neon);box-shadow:0 0 22px rgba(30,255,110,.22)}
+.custom-icon{width:54px;height:54px;color:var(--gold2);animation:iconFloat 3s ease-in-out infinite}
+.logo-card:nth-child(2) .custom-icon{animation-delay:.4s}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.logo-title{font-family:'Cinzel',serif;font-size:.96rem;font-weight:700;letter-spacing:3px;color:var(--gold2)}
+.mode-panel{display:none;animation:panelIn .36s var(--ease)}
+.mode-panel.open{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .recall-bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-bottom:14px;padding:9px;background:rgba(12,12,16,.84);border:1px solid rgba(194,160,70,.3);border-radius:6px}
 .timer-pill{border:1px solid rgba(194,160,70,.45);padding:5px 10px;font-size:.75rem;border-radius:4px;background:#07070a}
 .deck-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%;margin-bottom:14px}
@@ -94,28 +97,38 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
     </div>
   </div>
   <div id="recallSection">
-    <div class="guide-box">Pilih kartu logo di bawah untuk masuk ke mode <b>Shuffle</b> (hafal 52 kartu) atau <b>Recall</b> (susun ulang 1–52).</div>
     <div class="mode-hub">
       <button type="button" class="logo-card" id="cardShuffle" onclick="enterRecallMode('shuffle')">
-        <div class="toon-badge">🃏</div>
+        <svg class="custom-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="13" y="10" width="26" height="38" rx="4" transform="rotate(-8 26 29)"/>
+          <rect x="25" y="16" width="26" height="38" rx="4" transform="rotate(8 38 35)"/>
+          <path d="M16 54c10 4 22 4 32 0"/>
+        </svg>
         <div class="logo-title">SHUFFLE</div>
-        <div class="logo-sub">Acak &amp; Hafalkan</div>
       </button>
       <button type="button" class="logo-card" id="cardRecall" onclick="enterRecallMode('recall')">
-        <div class="toon-badge">🧠</div>
+        <svg class="custom-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="32" r="18"/>
+          <path d="M32 14v8M32 42v8M14 32h8M42 32h8"/>
+          <circle cx="32" cy="32" r="5"/>
+        </svg>
         <div class="logo-title">RECALL</div>
-        <div class="logo-sub">Susun 1–52</div>
       </button>
     </div>
-    <div class="recall-stage" id="recallStage">
+    <div class="mode-panel" id="shufflePanel">
       <div class="recall-bar">
         <label style="font-size:.74rem;">Menit: <input type="number" id="shuffleMinutes" value="5" min="1" max="60" style="width:54px;padding:5px;"></label>
         <div class="timer-pill" id="shuffleTimer">Shuffle: ( 05:00 )</div>
-        <div class="timer-pill" id="recallTimer">Recall: ( ?? )</div>
         <button class="primary-btn" onclick="startShuffle()">ACAK ULANG</button>
-        <button class="primary-btn" onclick="startRecall()">MULAI RECALL</button>
       </div>
-      <div class="deck-grid" id="deckGrid"></div>
+      <div class="deck-grid" id="shuffleDeckGrid"></div>
+    </div>
+    <div class="mode-panel" id="recallPanel">
+      <div class="recall-bar">
+        <div class="timer-pill" id="recallTimer">Recall: ( 00:00 )</div>
+        <button class="primary-btn ghost" onclick="resetRecallSlots()">RESET</button>
+      </div>
+      <div class="deck-grid" id="recallDeckGrid"></div>
       <div class="picker-box">
         <div class="picker-head"><span>Slot #<span id="activeSlotLabel">1</span> / 52</span><button type="button" class="primary-btn ghost" style="padding:4px 10px;font-size:.7rem;" onclick="clearActiveSlot()">CLEAR SLOT</button></div>
         <div class="picker-grid" id="pickerGrid"></div>
@@ -125,8 +138,8 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
   </div>
   <div id="feedback"></div>
   <div class="bottom-nav"><button class="nav-btn" id="prevBtn" onclick="changeLevel(-1)">← KEMBALI</button><button class="nav-btn" id="nextBtn" onclick="changeLevel(1)">NEXT →</button></div>
-                                </div>
-                                                                                                            <script>
+</div>
+<script>
 addEventListener('blur',()=>document.body.classList.add('app-blur'));
 addEventListener('focus',()=>document.body.classList.remove('app-blur'));
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('app-blur',document.hidden));
@@ -137,6 +150,7 @@ function playTone(fs,d=.2,t='triangle',g=.16){const ctx=unlockAudio();if(!ctx)re
 const soundCorrect=()=>playTone([523.25,659.25,783.99],.26,'sine',.18),soundWrong=()=>playTone([190,110],.3,'sawtooth',.16),soundNav=()=>playTone([620,740],.08,'triangle',.11),soundClick=()=>playTone([540],.06,'triangle',.09);
 ['☽','ᛉ','☉','ᛟ','☥','⛧','☾','ᚦ','❖','ᚨ','✦','ᚱ'].forEach((s,i,a)=>{const e=document.createElement('span'),ang=i/a.length*360;e.textContent=s;e.style.transform=`rotate(${ang}deg) translate(58px) rotate(${-ang}deg) translate(-50%,-50%)`;runeOrbit.appendChild(e);});
 (()=>{const c=runeCanvas,ctx=c.getContext('2d'),mix=[...'ꦲꦤꦕꦫꦏꦢꦠꦱꦮꦭꦥꦝꦗꦪꦚꦩꦒꦧꦛꦔᮃᮄᮅᮆᮇᮈᮉᮊᮌᮍᮎᮏᮑᮒᮓᮔᮕᮘᮙᮚᮛᮜᮝᮞᮠᚠᚦᚨᚱΩΨΔΦ'];let st=[];const cw=26,rs=()=>{const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);st=Array.from({length:Math.max(12,Math.ceil(w/cw))},(_,i)=>({x:i*cw+cw/2,y:Math.random()*h,sp:.95+Math.random()*1.65,sz:22+Math.floor(Math.random()*14),g:mix[Math.random()*mix.length|0],a:.28+Math.random()*.38,ft:Math.random()*35|0}));},tk=()=>{const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);ctx.textAlign='center';ctx.textBaseline='middle';for(const s of st){if(--s.ft<=0){s.g=mix[Math.random()*mix.length|0];s.ft=18+Math.random()*42|0;}ctx.font=`700 ${s.sz}px "Cinzel","Share Tech Mono",serif`;ctx.fillStyle=`rgba(218,182,88,${s.a})`;ctx.fillText(s.g,s.x,s.y);s.y+=s.sp;if(s.y>h+40){s.y=-40;s.sz=22+Math.floor(Math.random()*14);}}requestAnimationFrame(tk);};rs();addEventListener('resize',rs);requestAnimationFrame(tk);})();
+const SAVE_KEY='cipher3301_save_v1';
 const SECRET_INITIAL=418;
 const threadSteps=[{kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},{kind:"div",val:4},{kind:"sqrt",val:2},{kind:"add",val:97},{kind:"pow",val:2},{kind:"sub",val:4820},{kind:"div",val:12},{kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},{kind:"div",val:5},{kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:2},{kind:"add",val:73},{kind:"pow",val:2},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},{kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:2},{kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},{kind:"div",val:4},{kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow",val:2},{kind:"div",val:50},{kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},{kind:"pctAdd",val:18},{kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}];
 const labelStep=s=>s.kind==="add"?`+${s.val}`:s.kind==="sub"?`-${s.val}`:s.kind==="mul"?`×${s.val}`:s.kind==="div"?`÷${s.val}`:s.kind==="pctAdd"?`+${s.val}%`:s.kind==="pctSub"?`-${s.val}%`:s.kind==="sqrt"?`√${s.val}`:s.kind==="pow"?`^${s.val}`:"+0";
@@ -144,23 +158,28 @@ function computeFinalFromInitial(iv,steps){let a=iv;for(const s of steps){if(s.k
 const FINAL_TARGET=computeFinalFromInitial(SECRET_INITIAL,threadSteps);
 const LEVELS=[{id:1,title:"REVERSE THREADS",type:"thread",targetAnswer:String(SECRET_INITIAL)},{id:2,title:"SHUFFLE & RECALL",type:"recall",targetAnswer:"52"},...Array.from({length:48},(_,i)=>({id:i+3,title:`LEVEL ${String(i+3).padStart(2,'0')}`,type:"empty",targetAnswer:""}))];
 let currentLevelIndex=0,maxUnlockedIndex=0,currentCanvases=[];const solvedLevels=new Set();
+function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({solved:[...solvedLevels],maxUnlocked:maxUnlockedIndex,current:currentLevelIndex}));}catch(_){}}
+function loadProgress(){try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!raw)return;if(Array.isArray(raw.solved))raw.solved.forEach(n=>solvedLevels.add(n));maxUnlockedIndex=Math.max(0,Math.min(LEVELS.length-1,+raw.maxUnlocked||0));currentLevelIndex=Math.max(0,Math.min(maxUnlockedIndex,+raw.current||0));}catch(_){}}
 const triggerShake=cls=>{chamber.classList.remove('shake-error','shake-success');void chamber.offsetWidth;chamber.classList.add(cls);};
 function updateNavButtons(){prevBtn.disabled=currentLevelIndex<=0;nextBtn.disabled=!(solvedLevels.has(currentLevelIndex)&&currentLevelIndex<maxUnlockedIndex&&currentLevelIndex<LEVELS.length-1);}
-function changeLevel(d){const n=currentLevelIndex+d;if(n<0||n>=LEVELS.length||(d>0&&(!solvedLevels.has(currentLevelIndex)||n>maxUnlockedIndex)))return;soundNav();currentLevelIndex=n;renderLevel(n);}
+function changeLevel(d){const n=currentLevelIndex+d;if(n<0||n>=LEVELS.length||(d>0&&(!solvedLevels.has(currentLevelIndex)||n>maxUnlockedIndex)))return;soundNav();currentLevelIndex=n;saveProgress();renderLevel(n);}
 function drawAntiOcrText(c,t,col,big=false){const ctx=c.getContext('2d'),w=c.width=180,h=c.height=54;ctx.clearRect(0,0,w,h);ctx.font=`${big?'bold 28px':'bold 22px'} "Share Tech Mono",monospace`;ctx.textAlign='center';ctx.textBaseline='middle';const ch=[...t],sw=Math.min(22,152/Math.max(1,ch.length)),sx=w/2-((ch.length-1)*sw)/2;ch.forEach((k,i)=>{const x=sx+i*sw,y=h/2+Math.sin(i*2.4+t.length)*1.2;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(k,x,y);ctx.fillStyle=col;ctx.fillText(k,x,y);});}
 function refreshNodeCanvases(solvedHere){currentCanvases.forEach(({canvas,text,isBig,isFirst})=>drawAntiOcrText(canvas,text,solvedHere&&isFirst?'#1eff6e':'#f6eed6',isBig));}
 function enterRecallMode(mode){
   soundClick();
-  recallStage.classList.add('open');
+  shufflePanel.classList.toggle('open',mode==='shuffle');
+  recallPanel.classList.toggle('open',mode==='recall');
   cardShuffle.classList.toggle('active',mode==='shuffle');
   cardRecall.classList.toggle('active',mode==='recall');
-  if(mode==='shuffle')startShuffle();
-  else startRecall();
+  if(mode==='shuffle'){clearInterval(recallInterval);renderShuffleDeck();if(!shuffleInterval)startShuffle();}
+  else{clearInterval(shuffleInterval);startRecall();}
 }
 function renderLevel(i){
   const l=LEVELS[i],solvedHere=solvedLevels.has(i);
-  document.body.classList.toggle('sigil-lit',solvedHere);
-  levelLabel.textContent=`LEVEL ${String(l.id).padStart(2,'0')} / 50`;title.textContent=l.title;answer.value='';feedback.textContent='';
+  requestAnimationFrame(()=>document.body.classList.toggle('sigil-lit',solvedHere));
+  levelLabel.textContent=`LEVEL ${String(l.id).padStart(2,'0')} / 50`;title.textContent=l.title;feedback.textContent='';
+  answer.value=solvedHere&&l.targetAnswer?l.targetAnswer:'';
+  answer.classList.toggle('solved-input',solvedHere&&l.type==='thread');
   threadSection.style.display=l.type==='thread'?'block':'none';recallSection.style.display=l.type==='recall'?'block':'none';
   threadGrid.innerHTML='';currentCanvases=[];
   if(l.type==='thread'){
@@ -172,11 +191,10 @@ function renderLevel(i){
     currentCanvases.push({canvas:cl,text:String(FINAL_TARGET),isBig:true,isFirst:false});
     refreshNodeCanvases(solvedHere);
   }else if(l.type==='recall'){
-    recallStage.classList.remove('open');
-    cardShuffle.classList.remove('active');
-    cardRecall.classList.remove('active');
+    shufflePanel.classList.remove('open');recallPanel.classList.remove('open');
+    cardShuffle.classList.remove('active');cardRecall.classList.remove('active');
     if(shuffledDeck.length!==52){shuffledDeck=[...FULL_DECK];for(let k=51;k>0;k--){const j=Math.random()*(k+1)|0;[shuffledDeck[k],shuffledDeck[j]]=[shuffledDeck[j],shuffledDeck[k]];}}
-    renderDeckGrid();renderPicker();updateTimers();
+    renderShuffleDeck();renderRecallDeckGrid();renderPicker();updateTimers();
   }else threadGrid.innerHTML='<div style="grid-column:1/-1;padding:24px;border:1px dashed rgba(194,160,70,.3);color:#888;font-size:.8rem;">SLOT KOSONG - SIAP DIISI</div>';
   updateNavButtons();
 }
@@ -184,16 +202,18 @@ const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9'
 const cardSvgCandidates=code=>{const raw=String(code||'').trim(),suit=CARD_SUIT_MAP[raw.slice(-1)],rk=raw.slice(0,-1).toUpperCase();return!suit?[]:rk==='10'?[`./cards-svg/0${suit}.svg`,`./cards-svg/10${suit}.svg`,`./cards-svg/T${suit}.svg`]:[`./cards-svg/${rk}${suit}.svg`];};
 function handleCardSvgError(img,code){const list=(img.dataset.fallbacks||'').split('|').filter(Boolean),idx=+img.dataset.fbIdx||0;if(idx<list.length){img.dataset.fbIdx=idx+1;img.src=list[idx];return;}const sp=document.createElement('span');sp.className='face';sp.textContent=code;img.replaceWith(sp);}
 const cardToSvgHtml=(code,cls='card-svg')=>{const c=cardSvgCandidates(code);return!c.length?`<span class="face">${code}</span>`:`<img class="${cls}" src="${c[0]}" data-fallbacks="${c.slice(1).join('|')}" data-fb-idx="0" alt="${code}" loading="lazy" onerror="handleCardSvgError(this,'${code}')">`;};
-let shuffledDeck=[],recallSlots=Array(52).fill(null),activeSlot=0,recallPhase=false,shuffleInterval=null,recallInterval=null,shuffleSec=300,recallSec=0;
+let shuffledDeck=[],recallSlots=Array(52).fill(null),activeSlot=0,shuffleInterval=null,recallInterval=null,shuffleSec=300,recallSec=0;
 const fmtTime=s=>`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-const updateTimers=()=>{shuffleTimer.textContent=`Shuffle: ( ${fmtTime(shuffleSec)} )`;recallTimer.textContent=recallPhase?`Recall: ( ${fmtTime(recallSec)} )`:'Recall: ( ?? )';};
-function startShuffle(){soundClick();clearInterval(shuffleInterval);clearInterval(recallInterval);recallPhase=false;recallSec=0;shuffleSec=Math.max(1,Math.min(60,parseInt(shuffleMinutes?.value||'5',10)))*60;shuffledDeck=[...FULL_DECK];for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[shuffledDeck[i],shuffledDeck[j]]=[shuffledDeck[j],shuffledDeck[i]];}recallSlots=Array(52).fill(null);activeSlot=0;renderDeckGrid();renderPicker();updateTimers();shuffleInterval=setInterval(()=>shuffleSec>0?(shuffleSec--,updateTimers()):startRecall(),1000);}
-function startRecall(){soundClick();clearInterval(shuffleInterval);clearInterval(recallInterval);recallPhase=true;recallSec=0;renderDeckGrid();renderPicker();updateTimers();recallInterval=setInterval(()=>{recallSec++;updateTimers();},1000);}
-function clearActiveSlot(){soundClick();recallSlots[activeSlot]=null;renderDeckGrid();renderPicker();}
-function renderDeckGrid(){deckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=recallPhase?recallSlots[i]:shuffledDeck[i],t=document.createElement('div');t.className=`card-tile ${!sh?'empty':''} ${recallPhase&&i===activeSlot?'active-slot':''}`;t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):'<span class="face">?</span>'}`;if(recallPhase)t.onclick=()=>{soundClick();activeSlot=i;activeSlotLabel.textContent=i+1;renderDeckGrid();};deckGrid.appendChild(t);}activeSlotLabel.textContent=activeSlot+1;}
-function renderPicker(){pickerGrid.innerHTML='';const used=new Set(recallSlots.filter(Boolean).map(c=>c.code));FULL_DECK.forEach(card=>{const b=document.createElement('button');b.type='button';b.className=`pick-chip ${used.has(card.code)?'used':''}`;b.innerHTML=cardToSvgHtml(card.code);b.onclick=()=>{soundClick();if(!recallPhase)startRecall();recallSlots[activeSlot]=card;const ne=recallSlots.findIndex((v,idx)=>idx>activeSlot&&!v);activeSlot=ne!==-1?ne:(activeSlot+1)%52;renderDeckGrid();renderPicker();};pickerGrid.appendChild(b);});}
-function verifyRecall(){clearInterval(recallInterval);let ok=0;for(let i=0;i<52;i++)if(recallSlots[i]?.code===shuffledDeck[i]?.code)ok++;if(ok===52){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent=`BENAR 52/52 (${fmtTime(recallSec)})`;soundCorrect();triggerShake('shake-success');updateNavButtons();}else{feedback.style.color='#ff4242';feedback.textContent=`SKOR ${ok}/52 (${fmtTime(recallSec)})`;soundWrong();triggerShake('shake-error');}}
-function verify(){const l=LEVELS[currentLevelIndex],inp=answer.value.trim();if(!l.targetAnswer){feedback.style.color='#888';feedback.textContent='LEVEL BELUM DIATUR.';return;}if(inp===l.targetAnswer){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);document.body.classList.add('sigil-lit');feedback.style.color='#1eff6e';feedback.textContent='JAWAB BENAR.';soundCorrect();triggerShake('shake-success');renderLevel(currentLevelIndex);}else{feedback.style.color='#ff4242';feedback.textContent=inp?'JAWAB SALAH.':'MASUKKAN JAWAB.';soundWrong();triggerShake('shake-error');}}
-renderLevel(0);
+const updateTimers=()=>{shuffleTimer.textContent=`Shuffle: ( ${fmtTime(shuffleSec)} )`;recallTimer.textContent=`Recall: ( ${fmtTime(recallSec)} )`;};
+function startShuffle(){soundClick();clearInterval(shuffleInterval);clearInterval(recallInterval);shuffleSec=Math.max(1,Math.min(60,parseInt(shuffleMinutes?.value||'5',10)))*60;shuffledDeck=[...FULL_DECK];for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[shuffledDeck[i],shuffledDeck[j]]=[shuffledDeck[j],shuffledDeck[i]];}renderShuffleDeck();updateTimers();shuffleInterval=setInterval(()=>{if(shuffleSec>0){shuffleSec--;updateTimers();}else enterRecallMode('recall');},1000);}
+function startRecall(){soundClick();clearInterval(shuffleInterval);clearInterval(recallInterval);recallSec=0;renderRecallDeckGrid();renderPicker();updateTimers();recallInterval=setInterval(()=>{recallSec++;updateTimers();},1000);}
+function resetRecallSlots(){soundClick();recallSlots=Array(52).fill(null);activeSlot=0;renderRecallDeckGrid();renderPicker();}
+function clearActiveSlot(){soundClick();recallSlots[activeSlot]=null;renderRecallDeckGrid();renderPicker();}
+function renderShuffleDeck(){shuffleDeckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=shuffledDeck[i],t=document.createElement('div');t.className='card-tile';t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):'<span class="face">?</span>'}`;shuffleDeckGrid.appendChild(t);}}
+function renderRecallDeckGrid(){recallDeckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=recallSlots[i],t=document.createElement('div');t.className=`card-tile ${!sh?'empty':''} ${i===activeSlot?'active-slot':''}`;t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):'<span class="face">?</span>'}`;t.onclick=()=>{soundClick();activeSlot=i;activeSlotLabel.textContent=i+1;renderRecallDeckGrid();};recallDeckGrid.appendChild(t);}activeSlotLabel.textContent=activeSlot+1;}
+function renderPicker(){pickerGrid.innerHTML='';const used=new Set(recallSlots.filter(Boolean).map(c=>c.code));FULL_DECK.forEach(card=>{const b=document.createElement('button');b.type='button';b.className=`pick-chip ${used.has(card.code)?'used':''}`;b.innerHTML=cardToSvgHtml(card.code);b.onclick=()=>{soundClick();recallSlots[activeSlot]=card;const ne=recallSlots.findIndex((v,idx)=>idx>activeSlot&&!v);activeSlot=ne!==-1?ne:(activeSlot+1)%52;renderRecallDeckGrid();renderPicker();};pickerGrid.appendChild(b);});}
+function verifyRecall(){clearInterval(recallInterval);let ok=0;for(let i=0;i<52;i++)if(recallSlots[i]?.code===shuffledDeck[i]?.code)ok++;if(ok===52){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);saveProgress();requestAnimationFrame(()=>document.body.classList.add('sigil-lit'));feedback.style.color='#1eff6e';feedback.textContent=`JAWAB BENAR 52/52 (${fmtTime(recallSec)})`;soundCorrect();triggerShake('shake-success');updateNavButtons();}else{feedback.style.color='#ff4242';feedback.textContent=`SKOR ${ok}/52 (${fmtTime(recallSec)})`;soundWrong();triggerShake('shake-error');}}
+function verify(){const l=LEVELS[currentLevelIndex],inp=answer.value.trim();if(!l.targetAnswer){feedback.style.color='#888';feedback.textContent='LEVEL BELUM DIATUR.';return;}if(inp===l.targetAnswer){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);saveProgress();feedback.style.color='#1eff6e';feedback.textContent='JAWAB BENAR.';soundCorrect();triggerShake('shake-success');renderLevel(currentLevelIndex);}else{feedback.style.color='#ff4242';feedback.textContent=inp?'JAWAB SALAH.':'MASUKKAN JAWAB.';soundWrong();triggerShake('shake-error');}}
+loadProgress();renderLevel(currentLevelIndex);
 </script>
 </body></html>

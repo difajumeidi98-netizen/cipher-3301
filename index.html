@@ -10,14 +10,10 @@
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{background:#030304;color:var(--gold);font-family:'Share Tech Mono',monospace;margin:0;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden;padding:24px 10px 54px;transition:filter .3s var(--ease)}
 body.app-blur{filter:blur(22px) brightness(.28)}
-body.shield-on .puzzle-blur{filter:blur(12px) contrast(.7) brightness(.55);transition:filter .25s ease}
 #runeCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.9;pointer-events:none}
 .vignette{position:fixed;inset:0;background:radial-gradient(circle at center,transparent 16%,rgba(0,0,0,.92) 95%);z-index:1;pointer-events:none}
 .container{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px;gap:10px}
-.top-bar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .level-label{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:6px}
-.shield-btn{background:#121216;color:var(--gold2);border:1px solid rgba(194,160,70,.5);padding:4px 10px;border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:.72rem;cursor:pointer}
-.shield-btn.active{border-color:var(--neon);color:var(--neon)}
 .symbol-wrapper{position:relative;width:142px;height:142px;margin:4px auto 10px;display:flex;align-items:center;justify-content:center}
 .orbit-group{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;transition:opacity .75s var(--ease),transform .9s var(--ease)}
 .rune-orbit{position:absolute;width:124px;height:124px;animation:spinS 24s linear infinite}
@@ -51,22 +47,24 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
 .logo-title{font-family:'Cinzel',serif;font-size:.96rem;font-weight:700;letter-spacing:3px;color:var(--gold2)}
 .mode-panel{display:none;animation:panelIn .34s var(--ease)}.mode-panel.open{display:block}
 @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.recall-bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-bottom:14px;padding:9px;background:rgba(12,12,16,.84);border:1px solid rgba(194,160,70,.3);border-radius:6px}
-.timer-pill{border:1px solid rgba(194,160,70,.45);padding:5px 10px;font-size:.75rem;border-radius:4px;background:#07070a}
-.lives-box{display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border:1px solid rgba(194,160,70,.35);border-radius:4px;background:#09090d}
-.heart-svg{width:18px;height:18px;color:#e03e3e}.heart-svg.lost{opacity:.22;transform:scale(.85)}
+.recall-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-bottom:14px;padding:10px;background:rgba(12,12,16,.84);border:1px solid rgba(194,160,70,.3);border-radius:6px}
+.timer-pill{border:1px solid rgba(194,160,70,.45);padding:5px 12px;font-size:.82rem;border-radius:4px;background:#07070a}
+.lives-box{display:inline-flex;gap:12px;align-items:center;padding:4px 12px;border:1px solid rgba(194,160,70,.35);border-radius:4px;background:#09090d}
+.heart-svg{width:19px;height:19px;color:#e03e3e}.heart-svg.lost{opacity:.22;transform:scale(.85)}
 .deck-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;margin-bottom:14px;padding:8px;background:rgba(16,44,24,.28);border:1px solid rgba(46,160,82,.45);border-radius:8px}
-.card-tile{background:linear-gradient(160deg,#faf5e8,#e6dcc3);color:#151515;border:2px solid rgba(212,175,55,.75);border-radius:6px;padding:15px 3px 4px;min-height:66px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
-.card-tile.empty{background:#0e0e13;color:#9c8852;border:1.5px dashed rgba(194,160,70,.45);padding:5px 3px}
+.card-tile{background:linear-gradient(160deg,#faf5e8,#e6dcc3);color:#151515;border:2px solid rgba(212,175,55,.75);border-radius:6px;padding:4px;aspect-ratio:5/7;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+.card-tile.empty{background:#0e0e13;color:#9c8852;border:1.5px dashed rgba(194,160,70,.45)}
 .card-tile.active-slot{outline:2px solid var(--gold2)}
 .card-tile.card-ok{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.55)}
 .card-tile.card-bad{border-color:var(--bad);box-shadow:0 0 12px rgba(255,66,66,.55)}
 .card-tile .pos{font-size:.55rem;position:absolute;top:2px;left:4px;z-index:2;background:rgba(0,0,0,.78);color:#f6eed6;padding:0 3px;border-radius:3px}
 .picker-box{width:100%;background:rgba(10,10,14,.9);border:1px solid rgba(194,160,70,.35);padding:10px;border-radius:6px;margin-bottom:14px}
-.picker-head{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;margin-bottom:8px}.picker-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-.pick-chip{background:#17171d;color:#f4efe2;border:1px solid rgba(194,160,70,.35);padding:3px 2px;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;border-radius:4px;overflow:hidden}
+.picker-center{text-align:center;font-size:.82rem;letter-spacing:2px;color:var(--gold2);margin-bottom:8px}
+.picker-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.pick-chip{background:#17171d;color:#f4efe2;border:1px solid rgba(194,160,70,.35);padding:2px;aspect-ratio:5/7;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:4px;overflow:hidden}
 .pick-chip.used{opacity:.24}.card-tile img.card-svg,.pick-chip img.card-svg{width:100%;height:100%;object-fit:contain;display:block}
-.bottom-nav{display:flex;gap:12px;width:100%;max-width:320px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(194,160,70,.24)}
+.next-banner{display:none;width:100%;margin-top:12px}.next-banner.show{display:block}
+.bottom-nav{display:flex;gap:12px;width:100%;max-width:320px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(194,160,70,.24)}
 .nav-btn{flex:1;background:#0f0f13;color:var(--gold);border:1px solid rgba(194,160,70,.55);padding:9px 14px;font-family:'Share Tech Mono',monospace;font-size:.8rem;cursor:pointer;border-radius:4px}
 .nav-btn:disabled{opacity:.32;cursor:not-allowed}
 .shake-error{animation:shR .48s both}.shake-success{animation:shG .65s var(--ease) both}
@@ -77,13 +75,10 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
 <body>
 <canvas id="runeCanvas"></canvas><div class="vignette"></div>
 <div class="container" id="chamber">
-  <div class="top-bar">
-    <div class="level-label" id="levelLabel">LEVEL 01 / 50</div>
-    <button type="button" class="shield-btn" id="shieldBtn" onclick="toggleShield()">BLUR SOAL</button>
-  </div>
+  <div class="level-label" id="levelLabel">LEVEL 01 / 50</div>
   <div class="symbol-wrapper"><div class="orbit-group"><div class="rune-orbit" id="runeOrbit"></div></div><div class="sigil"><div class="core-eye"></div><div class="cross-v"></div><div class="cross-h"></div></div></div>
   <h1 id="title">REVERSE THREADS</h1>
-  <div id="threadSection" class="puzzle-blur">
+  <div id="threadSection">
     <div class="guide-box">Mulai dari nilai akhir di kotak terakhir, lalu balikkan setiap operasi secara berurutan ke kotak awal (?).</div>
     <div class="inter-chain"><div class="thread-grid" id="threadGrid"></div></div>
     <input type="text" id="answer" placeholder="JAWAB" autocomplete="off"><br>
@@ -97,7 +92,7 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
       </ol>
     </div>
   </div>
-  <div id="recallSection" class="puzzle-blur">
+  <div id="recallSection">
     <div class="mode-hub">
       <button type="button" class="logo-card" id="cardShuffle" onclick="enterRecallMode('shuffle')">
         <svg class="custom-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -118,23 +113,26 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
     </div>
     <div class="mode-panel" id="shufflePanel">
       <div class="recall-bar">
-        <div class="timer-pill" id="shuffleTimer">Shuffle: ( 60:00 )</div>
-        <button class="primary-btn" id="shuffleBtn" onclick="startShuffle()">MULAI 60M</button>
+        <div class="timer-pill" id="shuffleTimer">60:00</div>
+        <button class="primary-btn" id="shuffleBtn" onclick="startShuffle()">MULAI</button>
       </div>
       <div class="deck-grid" id="shuffleDeckGrid"></div>
     </div>
     <div class="mode-panel" id="recallPanel">
       <div class="recall-bar">
-        <div class="timer-pill" id="recallTimer">Recall: ( 30:00 )</div>
+        <div class="timer-pill" id="recallTimer">30:00</div>
         <div class="lives-box" id="livesBox"></div>
-        <button class="primary-btn ghost" onclick="resetRecallSlots()">RESET</button>
+        <button class="primary-btn" id="recallStartBtn" onclick="startRecallTimer()">MULAI</button>
       </div>
       <div class="deck-grid" id="recallDeckGrid"></div>
       <div class="picker-box">
-        <div class="picker-head"><span>Slot #<span id="activeSlotLabel">1</span> / 52</span><button type="button" class="primary-btn ghost" style="padding:4px 10px;font-size:.7rem;" onclick="clearActiveSlot()">CLEAR SLOT</button></div>
+        <div class="picker-center"><span id="activeSlotLabel">1</span> / 52</div>
         <div class="picker-grid" id="pickerGrid"></div>
       </div>
-      <button class="primary-btn" onclick="verifyRecall()">SUBMIT RECALL</button>
+      <button class="primary-btn" onclick="submitSingleRecall()">SUBMIT</button>
+    </div>
+    <div class="next-banner" id="nextBanner">
+      <button class="primary-btn" style="width:100%" onclick="changeLevel(1)">NEXT</button>
     </div>
   </div>
   <div id="feedback"></div>
@@ -144,8 +142,6 @@ input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;paddin
 addEventListener('blur',()=>document.body.classList.add('app-blur'));
 addEventListener('focus',()=>document.body.classList.remove('app-blur'));
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('app-blur',document.hidden));
-let shieldOn=false;
-function toggleShield(){shieldOn=!shieldOn;document.body.classList.toggle('shield-on',shieldOn);shieldBtn.classList.toggle('active',shieldOn);soundClick();}
 let audioCtx=null;
 function unlockAudio(){const C=AudioContext||webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx;}
 addEventListener('pointerdown',unlockAudio,{passive:true});
@@ -153,7 +149,7 @@ function playTone(fs,d=.2,t='triangle',g=.16){const ctx=unlockAudio();if(!ctx)re
 const soundCorrect=()=>playTone([523.25,659.25,783.99],.26,'sine',.18),soundWrong=()=>playTone([190,110],.3,'sawtooth',.16),soundNav=()=>playTone([620,740],.08,'triangle',.11),soundClick=()=>playTone([540],.06,'triangle',.09);
 ['☽','ᛉ','☉','ᛟ','☥','⛧','☾','ᚦ','❖','ᚨ','✦','ᚱ'].forEach((s,i,a)=>{const e=document.createElement('span'),ang=i/a.length*360;e.textContent=s;e.style.transform=`rotate(${ang}deg) translate(58px) rotate(${-ang}deg) translate(-50%,-50%)`;runeOrbit.appendChild(e);});
 (()=>{const c=runeCanvas,ctx=c.getContext('2d'),mix=[...'ꦲꦤꦕꦫꦏꦢꦠꦱꦮꦭꦥꦝꦗꦪꦚꦩꦒꦧꦛꦔᮃᮄᮅᮆᮇᮈᮉᮊᮌᮍᮎᮏᮑᮒᮓᮔᮕᮘᮙᮚᮛᮜᮝᮞᮠᚠᚦᚨᚱΩΨΔΦ'];let st=[];const cw=26,rs=()=>{const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);st=Array.from({length:Math.max(12,Math.ceil(w/cw))},(_,i)=>({x:i*cw+cw/2,y:Math.random()*h,sp:.95+Math.random()*1.65,sz:22+Math.floor(Math.random()*14),g:mix[Math.random()*mix.length|0],a:.28+Math.random()*.38,ft:Math.random()*35|0}));};const tk=()=>{const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);ctx.textAlign='center';ctx.textBaseline='middle';for(const s of st){if(--s.ft<=0){s.g=mix[Math.random()*mix.length|0];s.ft=18+Math.random()*42|0;}ctx.font=`700 ${s.sz}px "Cinzel","Share Tech Mono",serif`;ctx.fillStyle=`rgba(218,182,88,${s.a})`;ctx.fillText(s.g,s.x,s.y);s.y+=s.sp;if(s.y>h+40){s.y=-40;s.sz=22+Math.floor(Math.random()*14);}}requestAnimationFrame(tk);};rs();addEventListener('resize',rs);requestAnimationFrame(tk);})();
-const SAVE_KEY='cipher3301_save_v3',SECRET_INITIAL=418;
+const SAVE_KEY='cipher3301_save_v4',SECRET_INITIAL=418;
 const threadSteps=[{kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},{kind:"div",val:4},{kind:"sqrt",val:2},{kind:"add",val:97},{kind:"pow",val:2},{kind:"sub",val:4820},{kind:"div",val:12},{kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},{kind:"div",val:5},{kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:2},{kind:"add",val:73},{kind:"pow",val:2},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},{kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:2},{kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},{kind:"div",val:4},{kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow",val:2},{kind:"div",val:50},{kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},{kind:"pctAdd",val:18},{kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}];
 const labelStep=s=>s.kind==="add"?`+${s.val}`:s.kind==="sub"?`-${s.val}`:s.kind==="mul"?`×${s.val}`:s.kind==="div"?`÷${s.val}`:s.kind==="pctAdd"?`+${s.val}%`:s.kind==="pctSub"?`-${s.val}%`:s.kind==="sqrt"?`√${s.val}`:s.kind==="pow"?`^${s.val}`:"+0";
 function computeFinalFromInitial(iv,steps){let a=iv;for(const s of steps){if(s.kind==="add")a+=s.val;else if(s.kind==="sub")a-=s.val;else if(s.kind==="mul")a*=s.val;else if(s.kind==="div")a/=s.val;else if(s.kind==="pctAdd")a*=1+s.val/100;else if(s.kind==="pctSub")a*=1-s.val/100;else if(s.kind==="sqrt")a=Math.pow(Math.max(0,a),1/(s.val||2));else if(s.kind==="pow")a=Math.pow(a,s.val||2);}return Math.round(a);}
@@ -167,26 +163,39 @@ function updateNavButtons(){prevBtn.disabled=currentLevelIndex<=0;nextBtn.disabl
 function changeLevel(d){const n=currentLevelIndex+d;if(n<0||n>=LEVELS.length||(d>0&&(!solvedLevels.has(currentLevelIndex)||n>maxUnlockedIndex)))return;soundNav();currentLevelIndex=n;saveProgress();renderLevel(n);}
 function drawAntiOcrText(c,t,col,big=false){const ctx=c.getContext('2d'),w=c.width=180,h=c.height=54;ctx.clearRect(0,0,w,h);ctx.font=`${big?'bold 28px':'bold 22px'} "Share Tech Mono",monospace`;ctx.textAlign='center';ctx.textBaseline='middle';const ch=[...t],sw=Math.min(22,152/Math.max(1,ch.length)),sx=w/2-((ch.length-1)*sw)/2;ch.forEach((k,i)=>{const x=sx+i*sw,y=h/2+Math.sin(i*2.4+t.length)*1.2;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(k,x,y);ctx.fillStyle=col;ctx.fillText(k,x,y);});}
 function refreshNodeCanvases(solvedHere){currentCanvases.forEach(({canvas,text,isBig,isFirst})=>drawAntiOcrText(canvas,text,solvedHere&&isFirst?'#1eff6e':'#f6eed6',isBig));}
-const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],FULL_DECK=SUITS.flatMap(s=>RANKS.map(r=>({code:`${r}${s}`,red:s==='♥'||s==='♦'}))),CARD_SUIT_MAP={'♠':'S','♥':'H','♦':'D','♣':'C'};
+const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],ORDERED_DECK=SUITS.flatMap(s=>RANKS.map(r=>({code:`${r}${s}`,red:s==='♥'||s==='♦'}))),CARD_SUIT_MAP={'♠':'S','♥':'H','♦':'D','♣':'C'};
 const cardSvgCandidates=code=>{const raw=String(code||'').trim(),suit=CARD_SUIT_MAP[raw.slice(-1)],rk=raw.slice(0,-1).toUpperCase();return!suit?[]:rk==='10'?[`./cards-svg/0${suit}.svg`,`./cards-svg/10${suit}.svg`,`./cards-svg/T${suit}.svg`]:[`./cards-svg/${rk}${suit}.svg`];};
 function handleCardSvgError(img,code){const list=(img.dataset.fallbacks||'').split('|').filter(Boolean),idx=+img.dataset.fbIdx||0;if(idx<list.length){img.dataset.fbIdx=idx+1;img.src=list[idx];return;}const sp=document.createElement('span');sp.className='face';sp.textContent=code;img.replaceWith(sp);}
 const cardToSvgHtml=(code,cls='card-svg')=>{const c=cardSvgCandidates(code);return!c.length?`<span class="face">${code}</span>`:`<img class="${cls}" src="${c[0]}" data-fallbacks="${c.slice(1).join('|')}" data-fb-idx="0" alt="${code}" loading="lazy" onerror="handleCardSvgError(this,'${code}')">`;};
-let shuffledDeck=[],shuffleExpired=false,recallSlots=Array(52).fill(null),slotMark=Array(52).fill(''),activeSlot=0,lives=3,shuffleInterval=null,recallInterval=null,shuffleSec=3600,recallSec=1800;
+let deckOrder=[...ORDERED_DECK],shuffleExpired=false,recallSlots=Array(52).fill(null),slotMark=Array(52).fill(''),activeSlot=0,lives=3,shuffleInterval=null,recallInterval=null,shuffleSec=3600,recallSec=1800;
 const fmtTime=s=>`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 const heartSvg=lost=>`<svg class="heart-svg ${lost?'lost':''}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
 function renderLives(){livesBox.innerHTML=[0,1,2].map(i=>heartSvg(i>=lives)).join('');}
-function updateTimers(){shuffleTimer.textContent=`Shuffle: ( ${fmtTime(shuffleSec)} )`;recallTimer.textContent=`Recall: ( ${fmtTime(recallSec)} )`;}
-function enterRecallMode(mode){soundClick();shufflePanel.classList.toggle('open',mode==='shuffle');recallPanel.classList.toggle('open',mode==='recall');cardShuffle.classList.toggle('active',mode==='shuffle');cardRecall.classList.toggle('active',mode==='recall');if(mode==='shuffle'){clearInterval(recallInterval);renderShuffleDeck();if(!shuffleInterval&&!shuffleExpired)startShuffle();}else{clearInterval(shuffleInterval);startRecallTimer();}}
-function startShuffle(){soundClick();clearInterval(shuffleInterval);clearInterval(recallInterval);shuffleExpired=false;shuffleBtn.disabled=true;shuffleSec=3600;shuffledDeck=[...FULL_DECK];for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[shuffledDeck[i],shuffledDeck[j]]=[shuffledDeck[j],shuffledDeck[i]];}recallSlots=Array(52).fill(null);slotMark=Array(52).fill('');activeSlot=0;lives=3;recallSec=1800;renderShuffleDeck();updateTimers();shuffleInterval=setInterval(()=>{if(shuffleSec>0){shuffleSec--;updateTimers();}else{clearInterval(shuffleInterval);shuffleInterval=null;shuffleExpired=true;shuffledDeck=[];renderShuffleDeck();enterRecallMode('recall');}},1000);}
-function startRecallTimer(){clearInterval(recallInterval);renderLives();renderRecallDeckGrid();renderPicker();updateTimers();recallInterval=setInterval(()=>{if(recallSec>0){recallSec--;updateTimers();}else{clearInterval(recallInterval);resetWholeRecallSession('WAKTU RECALL HABIS. SESI DIULANG.');}},1000);}
-function resetWholeRecallSession(msg){lives=3;recallSec=1800;recallSlots=Array(52).fill(null);slotMark=Array(52).fill('');activeSlot=0;shuffleExpired=false;shuffleBtn.disabled=false;shuffledDeck=[...FULL_DECK];for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[shuffledDeck[i],shuffledDeck[j]]=[shuffledDeck[j],shuffledDeck[i]];}renderLives();renderRecallDeckGrid();renderPicker();updateTimers();feedback.style.color='#ff4242';feedback.textContent=msg;soundWrong();triggerShake('shake-error');}
-function resetRecallSlots(){soundClick();recallSlots=Array(52).fill(null);slotMark=Array(52).fill('');activeSlot=0;renderRecallDeckGrid();renderPicker();}
-function clearActiveSlot(){soundClick();recallSlots[activeSlot]=null;slotMark[activeSlot]='';renderRecallDeckGrid();renderPicker();}
-function renderShuffleDeck(){if(shuffleExpired||!shuffledDeck.length){shuffleDeckGrid.innerHTML='<div style="grid-column:1/-1;padding:22px;color:#d4af37;font-size:.8rem;">HAFALAN DIHAPUS (ANTI-CURANG). LANJUT DI RECALL.</div>';return;}shuffleDeckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=shuffledDeck[i],t=document.createElement('div');t.className='card-tile';t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):'<span class="face">?</span>'}`;shuffleDeckGrid.appendChild(t);}}
-function renderRecallDeckGrid(){recallDeckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=recallSlots[i],mk=slotMark[i]?'card-'+slotMark[i]:'',t=document.createElement('div');t.className=`card-tile ${!sh?'empty':''} ${i===activeSlot?'active-slot':''} ${mk}`;t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):'<span class="face">?</span>'}`;t.onclick=()=>{soundClick();activeSlot=i;activeSlotLabel.textContent=i+1;renderRecallDeckGrid();};recallDeckGrid.appendChild(t);}activeSlotLabel.textContent=activeSlot+1;}
-function renderPicker(){pickerGrid.innerHTML='';const used=new Set(recallSlots.filter(Boolean).map(c=>c.code));FULL_DECK.forEach(card=>{const b=document.createElement('button');b.type='button';b.className=`pick-chip ${used.has(card.code)?'used':''}`;b.innerHTML=cardToSvgHtml(card.code);b.onclick=()=>{soundClick();recallSlots[activeSlot]=card;slotMark[activeSlot]='';const ne=recallSlots.findIndex((v,idx)=>idx>activeSlot&&!v);activeSlot=ne!==-1?ne:(activeSlot+1)%52;renderRecallDeckGrid();renderPicker();};pickerGrid.appendChild(b);});}
-function verifyRecall(){if(!shuffledDeck.length){feedback.style.color='#ff4242';feedback.textContent='BELUM ADA DECK HAFALAN.';soundWrong();return;}let ok=0;slotMark=Array(52).fill('');for(let i=0;i<52;i++){const match=recallSlots[i]?.code===shuffledDeck[i]?.code;slotMark[i]=match?'ok':'bad';if(match)ok++;}renderRecallDeckGrid();if(ok===52){clearInterval(recallInterval);solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);saveProgress();requestAnimationFrame(()=>document.body.classList.add('sigil-lit'));feedback.style.color='#1eff6e';feedback.textContent=`JAWAB BENAR 52/52 (${fmtTime(1800-recallSec)})`;soundCorrect();triggerShake('shake-success');updateNavButtons();}else{lives=Math.max(0,lives-1);renderLives();if(lives<=0){clearInterval(recallInterval);resetWholeRecallSession('3 NYAWA HABIS. ULANG DARI AWAL.');}else{feedback.style.color='#ff4242';feedback.textContent=`SKOR ${ok}/52 • SISA NYAWA ${lives}`;soundWrong();triggerShake('shake-error');}}}
-function renderLevel(i){const l=LEVELS[i],solvedHere=solvedLevels.has(i);requestAnimationFrame(()=>document.body.classList.toggle('sigil-lit',solvedHere));levelLabel.textContent=`LEVEL ${String(l.id).padStart(2,'0')} / 50`;title.textContent=l.title;feedback.textContent='';answer.value=solvedHere&&l.targetAnswer?l.targetAnswer:'';answer.classList.toggle('solved-input',solvedHere&&l.type==='thread');threadSection.style.display=l.type==='thread'?'block':'none';recallSection.style.display=l.type==='recall'?'block':'none';threadGrid.innerHTML='';currentCanvases=[];if(l.type==='thread'){const c0=document.createElement('canvas'),fc=document.createElement('div');fc.className=`node-step target ${solvedHere?'ok-only':''}`;fc.appendChild(c0);threadGrid.appendChild(fc);currentCanvases.push({canvas:c0,text:solvedHere?l.targetAnswer:'?',isBig:true,isFirst:true});threadSteps.forEach((s,idx)=>{const c=document.createElement('canvas'),cell=document.createElement('div');cell.className=`node-step ${Math.floor((idx+1)/5)%2?'rev':''}`;cell.appendChild(c);threadGrid.appendChild(cell);currentCanvases.push({canvas:c,text:labelStep(s),isBig:false,isFirst:false});});const cl=document.createElement('canvas'),lc=document.createElement('div');lc.className='node-step target';lc.appendChild(cl);threadGrid.appendChild(lc);currentCanvases.push({canvas:cl,text:String(FINAL_TARGET),isBig:true,isFirst:false});refreshNodeCanvases(solvedHere);}else if(l.type==='recall'){shufflePanel.classList.remove('open');recallPanel.classList.remove('open');cardShuffle.classList.remove('active');cardRecall.classList.remove('active');if(!shuffledDeck.length&&!shuffleExpired){shuffledDeck=[...FULL_DECK];for(let k=51;k>0;k--){const j=Math.random()*(k+1)|0;[shuffledDeck[k],shuffledDeck[j]]=[shuffledDeck[j],shuffledDeck[k]];}}renderLives();renderShuffleDeck();renderRecallDeckGrid();renderPicker();updateTimers();}else threadGrid.innerHTML='<div style="grid-column:1/-1;padding:24px;border:1px dashed rgba(194,160,70,.3);color:#888;font-size:.8rem;">SLOT KOSONG - SIAP DIISI</div>';updateNavButtons();}
+function updateTimers(){shuffleTimer.textContent=fmtTime(shuffleSec);recallTimer.textContent=fmtTime(recallSec);}
+function enterRecallMode(mode){soundClick();shufflePanel.classList.toggle('open',mode==='shuffle');recallPanel.classList.toggle('open',mode==='recall');cardShuffle.classList.toggle('active',mode==='shuffle');cardRecall.classList.toggle('active',mode==='recall');if(mode==='shuffle'){clearInterval(recallInterval);recallInterval=null;renderShuffleDeck();}else{clearInterval(shuffleInterval);shuffleInterval=null;renderLives();renderRecallDeckGrid();renderPicker();}}
+function startShuffle(){soundClick();clearInterval(shuffleInterval);clearInterval(recallInterval);recallInterval=null;shuffleExpired=false;shuffleSec=3600;deckOrder=[...ORDERED_DECK];nextBanner.classList.remove('show');updateTimers();renderShuffleDeck();shuffleInterval=setInterval(()=>{if(shuffleSec>0){shuffleSec--;updateTimers();}else{clearInterval(shuffleInterval);shuffleInterval=null;shuffleExpired=true;deckOrder=[];shufflePanel.style.display='none';cardShuffle.style.display='none';nextBanner.classList.add('show');enterRecallMode('recall');}},1000);}
+function startRecallTimer(){soundClick();clearInterval(recallInterval);renderLives();renderRecallDeckGrid();renderPicker();updateTimers();recallInterval=setInterval(()=>{if(recallSec>0){recallSec--;updateTimers();}else{clearInterval(recallInterval);recallInterval=null;resetWholeRecallSession('WAKTU HABIS. ULANG DARI AWAL.');}},1000);}
+function resetWholeRecallSession(msg){lives=3;recallSec=1800;recallSlots=Array(52).fill(null);slotMark=Array(52).fill('');activeSlot=0;shuffleExpired=false;deckOrder=[...ORDERED_DECK];shufflePanel.style.display='';cardShuffle.style.display='';nextBanner.classList.remove('show');renderLives();renderShuffleDeck();renderRecallDeckGrid();renderPicker();updateTimers();feedback.style.color='#ff4242';feedback.textContent=msg;soundWrong();triggerShake('shake-error');}
+function renderShuffleDeck(){if(shuffleExpired||!deckOrder.length){shuffleDeckGrid.innerHTML='';return;}shuffleDeckGrid.innerHTML='';for(let i=0;i<52;i++){const t=document.createElement('div');t.className='card-tile';t.innerHTML=`<span class="pos">${i+1}</span>${cardToSvgHtml(deckOrder[i].code)}`;shuffleDeckGrid.appendChild(t);}}
+function renderRecallDeckGrid(){recallDeckGrid.innerHTML='';for(let i=0;i<52;i++){const sh=recallSlots[i],mk=slotMark[i]?'card-'+slotMark[i]:'',t=document.createElement('div');t.className=`card-tile ${!sh?'empty':''} ${i===activeSlot?'active-slot':''} ${mk}`;t.innerHTML=`<span class="pos">${i+1}</span>${sh?cardToSvgHtml(sh.code):''}`;t.onclick=()=>{soundClick();activeSlot=i;activeSlotLabel.textContent=i+1;renderRecallDeckGrid();};recallDeckGrid.appendChild(t);}activeSlotLabel.textContent=activeSlot+1;}
+function renderPicker(){pickerGrid.innerHTML='';const used=new Set(recallSlots.filter(Boolean).map(c=>c.code));ORDERED_DECK.forEach(card=>{const b=document.createElement('button');b.type='button';b.className=`pick-chip ${used.has(card.code)?'used':''}`;b.innerHTML=cardToSvgHtml(card.code);b.onclick=()=>{soundClick();recallSlots[activeSlot]=card;slotMark[activeSlot]='';renderRecallDeckGrid();renderPicker();};pickerGrid.appendChild(b);});}
+function submitSingleRecall(){
+  const chosen=recallSlots[activeSlot];
+  if(!chosen){feedback.style.color='#ff4242';feedback.textContent='PILIH KARTU DULU.';soundWrong();return;}
+  const expected=ORDERED_DECK[activeSlot]?.code;
+  if(chosen.code===expected){
+    slotMark[activeSlot]='ok';soundCorrect();
+    const nextIdx=recallSlots.findIndex((v,idx)=>idx>activeSlot&&slotMark[idx]!=='ok');
+    if(nextIdx!==-1){activeSlot=nextIdx;feedback.style.color='#1eff6e';feedback.textContent=`BENAR (${activeSlot}/52)`;}
+    else{const anyWrong=slotMark.findIndex(m=>m!=='ok');if(anyWrong!==-1){activeSlot=anyWrong;feedback.style.color='#1eff6e';feedback.textContent='BENAR';}else{clearInterval(recallInterval);solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);saveProgress();requestAnimationFrame(()=>document.body.classList.add('sigil-lit'));feedback.style.color='#1eff6e';feedback.textContent='SELESAI 52/52';triggerShake('shake-success');updateNavButtons();}}
+    renderRecallDeckGrid();renderPicker();
+  }else{
+    slotMark[activeSlot]='bad';lives=Math.max(0,lives-1);renderLives();renderRecallDeckGrid();
+    if(lives<=0){clearInterval(recallInterval);recallInterval=null;resetWholeRecallSession('3 NYAWA HABIS. ULANG DARI AWAL.');}
+    else{feedback.style.color='#ff4242';feedback.textContent=`SALAH • SISA ${lives}`;soundWrong();triggerShake('shake-error');}
+  }
+}
+function renderLevel(i){const l=LEVELS[i],solvedHere=solvedLevels.has(i);requestAnimationFrame(()=>document.body.classList.toggle('sigil-lit',solvedHere));levelLabel.textContent=`LEVEL ${String(l.id).padStart(2,'0')} / 50`;title.textContent=l.title;feedback.textContent='';nextBanner.classList.remove('show');answer.value=solvedHere&&l.targetAnswer?l.targetAnswer:'';answer.classList.toggle('solved-input',solvedHere&&l.type==='thread');threadSection.style.display=l.type==='thread'?'block':'none';recallSection.style.display=l.type==='recall'?'block':'none';threadGrid.innerHTML='';currentCanvases=[];if(l.type==='thread'){const c0=document.createElement('canvas'),fc=document.createElement('div');fc.className=`node-step target ${solvedHere?'ok-only':''}`;fc.appendChild(c0);threadGrid.appendChild(fc);currentCanvases.push({canvas:c0,text:solvedHere?l.targetAnswer:'?',isBig:true,isFirst:true});threadSteps.forEach((s,idx)=>{const c=document.createElement('canvas'),cell=document.createElement('div');cell.className=`node-step ${Math.floor((idx+1)/5)%2?'rev':''}`;cell.appendChild(c);threadGrid.appendChild(cell);currentCanvases.push({canvas:c,text:labelStep(s),isBig:false,isFirst:false});});const cl=document.createElement('canvas'),lc=document.createElement('div');lc.className='node-step target';lc.appendChild(cl);threadGrid.appendChild(lc);currentCanvases.push({canvas:cl,text:String(FINAL_TARGET),isBig:true,isFirst:false});refreshNodeCanvases(solvedHere);}else if(l.type==='recall'){shufflePanel.classList.remove('open');recallPanel.classList.remove('open');cardShuffle.classList.remove('active');cardRecall.classList.remove('active');renderLives();renderShuffleDeck();renderRecallDeckGrid();renderPicker();updateTimers();}else threadGrid.innerHTML='<div style="grid-column:1/-1;padding:24px;border:1px dashed rgba(194,160,70,.3);color:#888;font-size:.8rem;">SLOT KOSONG - SIAP DIISI</div>';updateNavButtons();}
 function verify(){const l=LEVELS[currentLevelIndex],inp=answer.value.trim();if(!l.targetAnswer){feedback.style.color='#888';feedback.textContent='LEVEL BELUM DIATUR.';return;}if(inp===l.targetAnswer){solvedLevels.add(currentLevelIndex);maxUnlockedIndex=Math.max(maxUnlockedIndex,currentLevelIndex+1);saveProgress();feedback.style.color='#1eff6e';feedback.textContent='JAWAB BENAR.';soundCorrect();triggerShake('shake-success');renderLevel(currentLevelIndex);}else{feedback.style.color='#ff4242';feedback.textContent=inp?'JAWAB SALAH.':'MASUKKAN JAWAB.';soundWrong();triggerShake('shake-error');}}
 loadProgress();renderLevel(currentLevelIndex);
 </script>

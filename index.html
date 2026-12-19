@@ -1,366 +1,175 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIPHER-3301 // PRIMUS EXTREMA</title>
-  <style>
-    :root {
-      --bg: #07080a;
-      --panel: #111318;
-      --gold: #e0b85a;
-      --gold-dim: #7c6430;
-      --text: #ece7da;
-      --muted: #989386;
-      --owner: #1eff6e;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Courier New", monospace;
-    }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 20px 16px 84px;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--gold-dim);
-      padding-bottom: 12px;
-      margin-bottom: 18px;
-    }
-    #levelLabel {
-      color: var(--gold);
-      font-weight: bold;
-      letter-spacing: 1px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--gold-dim);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .mode-title {
-      color: var(--gold);
-      font-size: 1.15rem;
-      letter-spacing: 2px;
-      margin: 0 0 8px;
-      text-align: center;
-    }
-    .desc {
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      text-align: center;
-      margin: 0 0 14px;
-    }
-    .ops-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .op-box {
-      background: #0c0e12;
-      border: 1px solid #2b303a;
-      border-radius: 6px;
-      padding: 10px 8px;
-      text-align: center;
-      font-size: 0.95rem;
-    }
-    .op-box.start { border-color: var(--gold); color: var(--gold); }
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    input, button, select {
-      font-family: inherit;
-      border-radius: 6px;
-      padding: 10px 12px;
-      border: 1px solid var(--gold-dim);
-      background: #14171f;
-      color: var(--text);
-    }
-    button { cursor: pointer; }
-    button:hover { border-color: var(--gold); }
-    #feedback {
-      min-height: 22px;
-      text-align: center;
-      margin-top: 10px;
-      color: var(--gold);
-    }
-    .recall-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .recall-box {
-      background: #0c0e12;
-      border: 1px solid var(--gold-dim);
-      border-radius: 8px;
-      padding: 16px;
-      text-align: center;
-    }
-    .locked { opacity: 0.45; border-style: dashed; }
-    .nav-bar {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    #ownerToggleBtn {
-      position: fixed;
-      bottom: 14px;
-      right: 14px;
-      z-index: 99999;
-      background: #0b0f0c;
-      color: var(--owner);
-      border: 1px solid var(--owner);
-      opacity: 0.85;
-    }
-    #ownerPanel {
-      display: none;
-      position: fixed;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 99999;
-      background: #0b0f0c;
-      color: var(--owner);
-      border: 1px solid var(--owner);
-      border-radius: 8px;
-      padding: 8px 10px;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-      max-width: 95vw;
-    }
-    #ownerPanel button, #ownerPanel select {
-      border-color: var(--owner);
-      color: var(--owner);
-      background: #060907;
-      padding: 6px 8px;
-      font-size: 0.8rem;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIPHER-3301</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Share+Tech+Mono&display=swap');
+:root{--gold:#c2a046;--gold2:#f1d37a;--neon:#1eff6e;--bad:#ff4242;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#030304;color:var(--gold);font-family:'Share Tech Mono',monospace;margin:0;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden;padding:24px 10px 54px;transition:filter .3s var(--ease)}
+body.app-blur{filter:blur(22px) brightness(.28)}
+#runeCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.9;pointer-events:none}
+.vignette{position:fixed;inset:0;background:radial-gradient(circle at center,transparent 16%,rgba(0,0,0,.92) 95%);z-index:1;pointer-events:none}
+#cardRain{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden;display:none}
+#cardRain.show{display:block}
+.rain-card{position:fixed;top:-90px;width:44px;aspect-ratio:5/7;background:#faf5e8;border:1.5px solid var(--gold2);border-radius:5px;padding:2px;box-shadow:0 6px 18px rgba(0,0,0,.6);animation:rainFall var(--dur,2.6s) linear forwards}
+.rain-card img{width:100%;height:100%;object-fit:contain;display:block}
+@keyframes rainFall{0%{transform:translate3d(0,-90px,0) rotate(0deg);opacity:1}100%{transform:translate3d(var(--drift,0px),112vh,0) rotate(var(--rot,28deg));opacity:.85}}
+#winBanner{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%) scale(.9);z-index:30;pointer-events:none;opacity:0;padding:18px 28px;border-radius:12px;background:rgba(8,12,10,.92);border:2px solid var(--neon);box-shadow:0 0 36px rgba(30,255,110,.35),0 0 24px rgba(241,211,122,.28);font-family:'Cinzel',serif;font-size:1.35rem;letter-spacing:4px;color:var(--gold2);text-shadow:0 0 14px rgba(30,255,110,.6);transition:opacity .35s var(--ease),transform .35s var(--ease);white-space:nowrap}
+#winBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.container{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px;gap:10px}
+.level-label{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:6px}
+.symbol-wrapper{position:relative;width:142px;height:142px;margin:4px auto 10px;display:flex;align-items:center;justify-content:center}
+.orbit-group{position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;transition:opacity .75s var(--ease),transform .9s var(--ease)}
+.rune-orbit{position:absolute;width:124px;height:124px;animation:spinS 24s linear infinite}
+.rune-orbit span{position:absolute;left:50%;top:50%;font-size:.95rem;color:rgba(241,211,122,.92);text-shadow:0 0 10px rgba(194,160,70,.5);transform-origin:0 0}
+.sigil{position:relative;width:72px;height:112px;display:flex;align-items:center;justify-content:center}
+.core-eye{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px var(--gold);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.cross-v,.cross-h{position:absolute;background:var(--neon);box-shadow:0 0 24px rgba(30,255,110,.85);opacity:0;border-radius:3px;will-change:transform,opacity;transition:width 1s var(--ease),height 1s var(--ease),opacity .8s var(--ease)}
+.cross-v{width:5px;height:0;top:8px}.cross-h{width:0;height:5px;bottom:28px;transition-delay:.18s}
+body.sigil-lit .orbit-group,body.sigil-lit .core-eye{opacity:0;transform:scale(.75);pointer-events:none}
+body.sigil-lit .cross-v{height:98px;opacity:1}body.sigil-lit .cross-h{width:68px;opacity:1}
+@keyframes spinS{to{transform:rotate(360deg)}}
+h1{font-family:'Cinzel',serif;font-size:1.2rem;letter-spacing:4px;margin:2px 0 6px;font-weight:400}
+.guide-box{width:100%;font-size:.78rem;line-height:1.6;color:#cbb57a;background:rgba(10,10,13,.92);border:1px solid rgba(194,160,70,.35);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+.inter-chain{position:relative;width:100%;padding:12px 10px;border-radius:8px;background:linear-gradient(180deg,rgba(14,13,10,.72),rgba(6,6,8,.88));border:1px solid rgba(194,160,70,.24)}
+.thread-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 7px;width:100%;margin-bottom:14px}
+.node-step{position:relative;background:linear-gradient(180deg,#181412,#070709);border:1px solid rgba(194,160,70,.48);clip-path:polygon(0 10%,84% 10%,100% 50%,84% 90%,0 90%,10% 50%);padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center}
+.node-step.rev{clip-path:polygon(100% 10%,16% 10%,0 50%,16% 90%,100% 90%,90% 50%)}.node-step.target{background:rgba(194,160,70,.14);border:1px solid #d4af37;clip-path:none;border-radius:6px}
+.node-step.ok-only{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.35)}.node-step canvas{width:100%;height:32px;display:block}
+input{background:#09090c;border:1px solid rgba(194,160,70,.55);color:#fff;padding:10px;text-align:center;font-family:'Share Tech Mono',monospace;letter-spacing:2px;font-size:.92rem;outline:none;border-radius:4px}
+#answer{width:100%;max-width:250px;margin:4px 0 12px}#answer.solved-input{border-color:var(--neon);color:var(--neon)}
+.primary-btn{background:var(--gold);color:#050505;border:none;padding:10px 22px;font-family:'Share Tech Mono',monospace;font-weight:bold;letter-spacing:1.5px;font-size:.82rem;cursor:pointer;border-radius:4px}
+.primary-btn:disabled{opacity:.38;cursor:not-allowed}
+#feedback{margin:10px 0 6px;font-size:.85rem;letter-spacing:2px;min-height:22px}
+.tutorial-wrap{margin-top:16px;width:100%;border-top:1px solid rgba(194,160,70,.28);padding-top:14px;text-align:left}
+.tutorial-list{margin:0;padding-left:18px;font-size:.78rem;line-height:1.75;color:#c7b996}
+#recallSection{display:none;width:100%}
+.mode-hub{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;margin-bottom:16px}
+.logo-card{background:linear-gradient(165deg,#181510,#09090d);border:1.5px solid rgba(194,160,70,.5);border-radius:14px;padding:20px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;transition:transform .3s var(--ease),border-color .25s ease}
+.logo-card.active{border-color:var(--neon);box-shadow:0 0 22px rgba(30,255,110,.22)}
+.logo-card.locked{opacity:.35;cursor:not-allowed;filter:grayscale(.7)}
+.custom-icon{width:54px;height:54px;color:var(--gold2)}
+.logo-title{font-family:'Cinzel',serif;font-size:.96rem;font-weight:700;letter-spacing:3px;color:var(--gold2)}
+.mode-panel{display:none;animation:panelIn .34s var(--ease)}.mode-panel.open{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.recall-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-bottom:14px;padding:10px;background:rgba(12,12,16,.84);border:1px solid rgba(194,160,70,.3);border-radius:6px}
+.timer-pill{border:1px solid rgba(194,160,70,.45);padding:5px 12px;font-size:.82rem;border-radius:4px;background:#07070a}
+.lives-box{display:inline-flex;gap:12px;align-items:center;padding:4px 12px;border:1px solid rgba(194,160,70,.35);border-radius:4px;background:#09090d}
+.heart-svg{width:19px;height:19px;color:#e03e3e}.heart-svg.lost{opacity:.22;transform:scale(.85)}
+.deck-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;margin-bottom:14px;padding:8px;background:rgba(16,44,24,.28);border:1px solid rgba(46,160,82,.45);border-radius:8px}
+.card-tile{background:linear-gradient(160deg,#faf5e8,#e6dcc3);color:#151515;border:2px solid rgba(212,175,55,.75);border-radius:6px;padding:4px;aspect-ratio:5/7;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+.card-tile.empty{background:#0e0e13;color:#9c8852;border:1.5px dashed rgba(194,160,70,.45)}
+.card-tile.active-slot{outline:2px solid var(--gold2)}
+.card-tile.card-ok{border-color:var(--neon);box-shadow:0 0 12px rgba(30,255,110,.55)}
+.card-tile.card-bad{border-color:var(--bad);box-shadow:0 0 12px rgba(255,66,66,.55)}
+.card-tile .pos{font-size:.55rem;position:absolute;top:2px;left:4px;z-index:2;background:rgba(0,0,0,.78);color:#f6eed6;padding:0 3px;border-radius:3px}
+.picker-box{width:100%;background:rgba(10,10,14,.9);border:1px solid rgba(194,160,70,.35);padding:10px;border-radius:6px;margin-bottom:14px}
+.picker-center{text-align:center;font-size:.82rem;letter-spacing:2px;color:var(--gold2);margin-bottom:8px}
+.picker-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.pick-chip{background:#17171d;color:#f4efe2;border:1px solid rgba(194,160,70,.35);padding:2px;aspect-ratio:5/7;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:4px;overflow:hidden}
+.pick-chip.used{opacity:.24}.card-tile img.card-svg,.pick-chip img.card-svg{width:100%;height:100%;object-fit:contain;display:block}
+.next-banner{display:none;width:100%;margin-top:12px}.next-banner.show{display:block}
+.bottom-nav{display:flex;gap:12px;width:100%;max-width:320px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(194,160,70,.24)}
+.nav-btn{flex:1;background:#0f0f13;color:var(--gold);border:1px solid rgba(194,160,70,.55);padding:9px 14px;font-family:'Share Tech Mono',monospace;font-size:.8rem;cursor:pointer;border-radius:4px}
+.nav-btn:disabled{opacity:.32;cursor:not-allowed}
+.shake-error{animation:shR .52s both}.shake-success{animation:shG .65s var(--ease) both}
+@keyframes shR{10%,90%{transform:translate3d(-4px,0,0)}20%,80%{transform:translate3d(6px,0,0)}30%,50%,70%{transform:translate3d(-8px,0,0)}40%,60%{transform:translate3d(8px,0,0)}}
+@keyframes shG{0%{transform:scale(1)}35%{transform:scale(1.02)}100%{transform:scale(1)}}
+</style>
 </head>
 <body>
-  <div id="ownerPanel">
-    <span id="ownerInfo">OWNER</span>
-    <select id="ownerLvlSel" onchange="jumpLevel(Number(this.value))"></select>
-    <button onclick="autoSolveLevel()">AUTO JAWAB</button>
-    <button onclick="unlockRecallCard()">BUKA RECALL</button>
-    <button onclick="lockOwner()">KUNCI</button>
-  </div>
-  <button id="ownerToggleBtn" onclick="toggleOwner()">OWNER</button>
-
-  <div class="wrap">
-    <div class="topbar">
-      <div id="levelLabel">LEVEL 01 / 03</div>
-      <div id="modeBadge">MODE: PLAYER</div>
-    </div>
-
-    <div class="card">
-      <h1 class="mode-title" id="stageTitle">REVERSE THREADS</h1>
-      <p class="desc" id="stageDesc">
-        Mulai dari nilai akhir, lalu balikkan setiap operasi secara berurutan ke kotak awal (?).
-      </p>
-      <div class="ops-grid" id="opsGrid"></div>
-      <div class="row">
-        <input id="answer" type="number" placeholder="Masukkan nilai awal (?)" />
-        <button id="submitBtn" onclick="submitAnswer()">KIRIM</button>
-      </div>
-      <div id="feedback"></div>
-    </div>
-
-    <div class="card">
-      <div class="mode-title">SHUFFLE &amp; RECALL</div>
-      <div class="recall-grid">
-        <div class="recall-box" id="cardShuffle" onclick="shuffleDeck()">
-          <div>SHUFFLE</div>
-          <small id="deckStatus">Deck siap</small>
-        </div>
-        <div class="recall-box locked" id="cardRecall" onclick="openRecall()">
-          <div>RECALL</div>
-          <small id="recallStatus">Terkunci</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="nav-bar">
-      <button id="prevBtn" onclick="jumpLevel(currentIdx - 1)">← KEMBALI</button>
-      <button id="nextBtn" onclick="jumpLevel(currentIdx + 1)">NEXT →</button>
+<canvas id="runeCanvas"></canvas><div class="vignette"></div>
+<div id="cardRain"></div>
+<div id="winBanner">SELAMAT BERHASIL</div>
+<div class="container" id="chamber">
+  <div class="level-label" id="levelLabel">LEVEL 01 / 50</div>
+  <div class="symbol-wrapper"><div class="orbit-group"><div class="rune-orbit" id="runeOrbit"></div></div><div class="sigil"><div class="core-eye"></div><div class="cross-v"></div><div class="cross-h"></div></div></div>
+  <h1 id="title">REVERSE THREADS</h1>
+  <div id="threadSection">
+    <div class="guide-box">Mulai dari nilai akhir di kotak terakhir, lalu balikkan setiap operasi secara berurutan ke kotak awal (?).</div>
+    <div class="inter-chain"><div class="thread-grid" id="threadGrid"></div></div>
+    <input type="text" id="answer" placeholder="JAWAB" autocomplete="off"><br>
+    <button class="primary-btn" id="submitBtn" onclick="verify()">SUBMIT</button>
+    <div class="tutorial-wrap">
+      <div style="font-size:.8rem;color:#d4af37;margin-bottom:6px;">Tutorial:</div>
+      <ol class="tutorial-list">
+        <li>Balik <b>+ ↔ -</b> dan <b>× ↔ ÷</b> saat menelusuri mundur.</li>
+        <li>Balik <b>√2 ↔ ^2</b> saat menelusuri mundur.</li>
+        <li>Persen mundur: maju <b>×(1+p%)</b>, mundur <b>÷(1+p%)</b>.</li>
+      </ol>
     </div>
   </div>
-    <script>
-    const OWNER_PIN = "14052011";
-    let ownerUnlocked = false;
-    let recallUnlocked = false;
-    let currentIdx = 0;
-
-    // Contoh data level awal; tambah level berikutnya di array ini saat membuat semua level
-    const LEVELS = [
-      {
-        title: "REVERSE THREADS",
-        desc: "Mulai dari nilai akhir, lalu balikkan setiap operasi ke kotak awal (?)",
-        finalValue: 418,
-        steps: [
-          { label: "+86", invert: (v) => v - 86 },
-          { label: "x2", invert: (v) => v / 2 },
-          { label: "-26", invert: (v) => v + 26 }
-        ]
-      },
-      {
-        title: "REVERSE THREADS II",
-        desc: "Hitung mundur dari nilai akhir hingga menemukan kotak awal (?)",
-        finalValue: 300,
-        steps: [
-          { label: "+60", invert: (v) => v - 60 },
-          { label: "x3", invert: (v) => v / 3 }
-        ]
-      },
-      {
-        title: "REVERSE THREADS III",
-        desc: "Level uji ketiga — lanjutkan pola saat menambah level",
-        finalValue: 180,
-        steps: [
-          { label: "-20", invert: (v) => v + 20 },
-          { label: "x2", invert: (v) => v / 2 }
-        ]
-      }
-    ];
-
-    function solveLevel(level) {
-      let val = level.finalValue;
-      for (let i = level.steps.length - 1; i >= 0; i--) {
-        val = level.steps[i].invert(val);
-      }
-      return Math.round(val);
-    }
-
-    function renderLevel() {
-      currentIdx = Math.max(0, Math.min(LEVELS.length - 1, currentIdx));
-      const lvl = LEVELS[currentIdx];
-
-      document.getElementById("levelLabel").textContent =
-        `LEVEL ${String(currentIdx + 1).padStart(2, "0")} / ${String(LEVELS.length).padStart(2, "0")}`;
-      document.getElementById("stageTitle").textContent = lvl.title;
-      document.getElementById("stageDesc").textContent = `${lvl.desc} (Nilai akhir: ${lvl.finalValue})`;
-      document.getElementById("answer").value = "";
-      document.getElementById("feedback").textContent = "";
-
-      const grid = document.getElementById("opsGrid");
-      grid.innerHTML = `<div class="op-box start">?</div>`;
-      lvl.steps.forEach((s) => {
-        grid.innerHTML += `<div class="op-box">${s.label}</div>`;
-      });
-
-      const sel = document.getElementById("ownerLvlSel");
-      if (sel) sel.value = currentIdx;
-
-      updateOwnerInfo();
-    }
-
-    function submitAnswer() {
-      const lvl = LEVELS[currentIdx];
-      const userVal = Number(document.getElementById("answer").value);
-      const expected = solveLevel(lvl);
-      const fb = document.getElementById("feedback");
-
-      if (userVal === expected) {
-        fb.textContent = "Benar! Level selesai.";
-        unlockRecallCard();
-      } else {
-        fb.textContent = "Belum tepat, coba balikkan urutan operasinya.";
-      }
-    }
-
-    function jumpLevel(idx) {
-      currentIdx = Number(idx);
-      renderLevel();
-    }
-
-    function shuffleDeck() {
-      const status = document.getElementById("deckStatus");
-      status.textContent = "Diacak #" + Math.floor(100 + Math.random() * 900);
-    }
-
-    function unlockRecallCard() {
-      recallUnlocked = true;
-      const card = document.getElementById("cardRecall");
-      const status = document.getElementById("recallStatus");
-      card.classList.remove("locked");
-      status.textContent = "Terbuka";
-    }
-
-    function openRecall() {
-      if (!recallUnlocked) {
-        document.getElementById("feedback").textContent = "Selesaikan level atau buka lewat Owner.";
-        return;
-      }
-      document.getElementById("feedback").textContent = "Mode Recall aktif untuk level ini.";
-    }
-
-    function toggleOwner() {
-      const panel = document.getElementById("ownerPanel");
-      if (ownerUnlocked) {
-        panel.style.display = panel.style.display === "none" ? "flex" : "none";
-        return;
-      }
-      const pin = prompt("Masukkan PIN Owner:");
-      if (pin === OWNER_PIN) {
-        ownerUnlocked = true;
-        panel.style.display = "flex";
-        document.getElementById("modeBadge").textContent = "MODE: OWNER";
-        initOwnerSelect();
-        updateOwnerInfo();
-      } else if (pin !== null) {
-        alert("PIN salah.");
-      }
-    }
-
-    function lockOwner() {
-      ownerUnlocked = false;
-      document.getElementById("ownerPanel").style.display = "none";
-      document.getElementById("modeBadge").textContent = "MODE: PLAYER";
-    }
-
-    function initOwnerSelect() {
-      const sel = document.getElementById("ownerLvlSel");
-      sel.innerHTML = "";
-      LEVELS.forEach((lvl, i) => {
-        const opt = document.createElement("option");
-        opt.value = i;
-        opt.textContent = `LVL ${String(i + 1).padStart(2, "0")}`;
-        sel.appendChild(opt);
-      });
-      sel.value = currentIdx;
-    }
-
-    function updateOwnerInfo() {
-      if (!ownerUnlocked) return;
-      const ans = solveLevel(LEVELS[currentIdx]);
-      document.getElementById("ownerInfo").textContent =
-        `LVL ${String(currentIdx + 1).padStart(2, "0")} | JWB: ${ans}`;
-    }
-
-    function autoSolveLevel() {
-      if (!ownerUnlocked) return;
-      document.getElementById("answer").value = solveLevel(LEVELS[currentIdx]);
-      submitAnswer();
-    }
-
-    renderLevel();
-  </script>
-</body>
-</html>
+  <div id="recallSection">
+    <div class="mode-hub">
+      <button type="button" class="logo-card" id="cardShuffle" onclick="enterRecallMode('shuffle')">
+        <svg class="custom-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="13" y="10" width="26" height="38" rx="4" transform="rotate(-8 26 29)"/>
+          <rect x="25" y="16" width="26" height="38" rx="4" transform="rotate(8 38 35)"/>
+          <path d="M16 54c10 4 22 4 32 0"/>
+        </svg>
+        <div class="logo-title">SHUFFLE</div>
+      </button>
+      <button type="button" class="logo-card locked" id="cardRecall" onclick="enterRecallMode('recall')">
+        <svg class="custom-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="12" y="12" width="40" height="40" rx="6"/>
+          <path d="M22 24h20M22 32h14M22 40h20"/>
+          <path d="M44 40l4 4 6-7"/>
+        </svg>
+        <div class="logo-title">RECALL</div>
+      </button>
+    </div>
+    <div class="mode-panel" id="shufflePanel">
+      <div class="recall-bar">
+        <div class="timer-pill" id="shuffleTimer">60:00</div>
+        <button class="primary-btn" id="shuffleBtn" onclick="startShuffle()">MULAI</button>
+      </div>
+      <div class="deck-grid" id="shuffleDeckGrid"></div>
+    </div>
+    <div class="mode-panel" id="recallPanel">
+      <div class="recall-bar">
+        <div class="timer-pill" id="recallTimer">30:00</div>
+        <div class="lives-box" id="livesBox"></div>
+        <button class="primary-btn" id="recallStartBtn" onclick="startRecallTimer()">MULAI</button>
+      </div>
+      <div class="deck-grid" id="recallDeckGrid"></div>
+      <div class="picker-box">
+        <div class="picker-center"><span id="activeSlotLabel">1</span> / 52</div>
+        <div class="picker-grid" id="pickerGrid"></div>
+      </div>
+      <button class="primary-btn" id="recallSubmitBtn" onclick="submitSingleRecall()">SUBMIT</button>
+    </div>
+    <div class="next-banner" id="nextBanner">
+      <button class="primary-btn" style="width:100%" onclick="changeLevel(1)">NEXT</button>
+    </div>
+  </div>
+  <div id="feedback"></div>
+  <div class="bottom-nav"><button class="nav-btn" id="prevBtn" onclick="changeLevel(-1)">← KEMBALI</button><button class="nav-btn" id="nextBtn" onclick="changeLevel(1)">NEXT →</button></div>
+</div>
+<script>
+addEventListener('blur',()=>document.body.classList.add('app-blur'));
+addEventListener('focus',()=>document.body.classList.remove('app-blur'));
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('app-blur',document.hidden));
+let audioCtx=null;
+function unlockAudio(){const C=AudioContext||webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx;}
+addEventListener('pointerdown',unlockAudio,{passive:true});
+function playTone(fs,d=.2,t='triangle',g=.16){const ctx=unlockAudio();if(!ctx)return;const now=ctx.currentTime;fs.forEach((f,i)=>{const o=ctx.createOscillator(),gn=ctx.createGain();o.type=t;o.frequency.setValueAtTime(f,now+i*.085);gn.gain.setValueAtTime(.001,now+i*.085);gn.gain.linearRampToValueAtTime(g,now+i*.085+.02);gn.gain.exponentialRampToValueAtTime(.0008,now+i*.085+d);o.connect(gn);gn.connect(ctx.destination);o.start(now+i*.085);o.stop(now+i*.085+d+.05);});}
+const soundCorrect=()=>playTone([523.25,659.25,783.99],.26,'sine',.18),soundWrong=()=>playTone([190,110],.3,'sawtooth',.16),soundNav=()=>playTone([620,740],.08,'triangle',.11),soundClick=()=>playTone([540],.06,'triangle',.09);
+['☽','ᛉ','☉','ᛟ','☥','⛧','☾','ᚦ','❖','ᚨ','✦','ᚱ'].forEach((s,i,a)=>{const e=document.createElement('span'),ang=i/a.length*360;e.textContent=s;e.style.transform=`rotate(${ang}deg) translate(58px) rotate(${-ang}deg) translate(-50%,-50%)`;runeOrbit.appendChild(e);});
+(()=>{const c=runeCanvas,ctx=c.getContext('2d'),mix=[...'ꦲꦤꦕꦫꦏꦢꦠꦱꦮꦭꦥꦝꦗꦪꦚꦩꦒꦧꦛꦔᮃᮄᮅᮆᮇᮈᮉᮊᮌᮍᮎᮏᮑᮒᮓᮔᮕᮘᮙᮚᮛᮜᮝᮞᮠᚠᚦᚨᚱΩΨΔΦ'];let st=[];const cw=26,rs=()=>{const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);st=Array.from({length:Math.max(12,Math.ceil(w/cw))},(_,i)=>({x:i*cw+cw/2,y:Math.random()*h,sp:.95+Math.random()*1.65,sz:22+Math.floor(Math.random()*14),g:mix[Math.random()*mix.length|0],a:.28+Math.random()*.38,ft:Math.random()*35|0}));};const tk=()=>{const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);ctx.textAlign='center';ctx.textBaseline='middle';for(const s of st){if(--s.ft<=0){s.g=mix[Math.random()*mix.length|0];s.ft=18+Math.random()*42|0;}ctx.font=`700 ${s.sz}px "Cinzel","Share Tech Mono",serif`;ctx.fillStyle=`rgba(218,182,88,${s.a})`;ctx.fillText(s.g,s.x,s.y);s.y+=s.sp;if(s.y>h+40){s.y=-40;s.sz=22+Math.floor(Math.random()*14);}}requestAnimationFrame(tk);};rs();addEventListener('resize',rs);requestAnimationFrame(tk);})();
+const SAVE_KEY='cipher3301_save_v5',SECRET_INITIAL=418;
+const threadSteps=[{kind:"add",val:86},{kind:"mul",val:3},{kind:"pctAdd",val:15},{kind:"sub",val:124},{kind:"div",val:4},{kind:"sqrt",val:2},{kind:"add",val:97},{kind:"pow",val:2},{kind:"sub",val:4820},{kind:"div",val:12},{kind:"pctSub",val:10},{kind:"add",val:318},{kind:"mul",val:2},{kind:"sub",val:275},{kind:"div",val:5},{kind:"add",val:164},{kind:"pctAdd",val:25},{kind:"sub",val:192},{kind:"sqrt",val:2},{kind:"add",val:73},{kind:"pow",val:2},{kind:"sub",val:3100},{kind:"div",val:8},{kind:"add",val:149},{kind:"pctSub",val:20},{kind:"mul",val:3},{kind:"sub",val:412},{kind:"div",val:6},{kind:"add",val:205},{kind:"sqrt",val:2},{kind:"add",val:88},{kind:"pctAdd",val:12},{kind:"sub",val:94},{kind:"mul",val:2},{kind:"div",val:4},{kind:"add",val:173},{kind:"pctSub",val:15},{kind:"sub",val:61},{kind:"pow",val:2},{kind:"div",val:50},{kind:"add",val:289},{kind:"mul",val:2},{kind:"sub",val:344},{kind:"div",val:3},{kind:"pctAdd",val:18},{kind:"sub",val:127},{kind:"add",val:211},{kind:"div",val:2}];
+const labelStep=s=>s.kind==="add"?`+${s.val}`:s.kind==="sub"?`-${s.val}`:s.kind==="mul"?`×${s.val}`:s.kind==="div"?`÷${s.val}`:s.kind==="pctAdd"?`+${s.val}%`:s.kind==="pctSub"?`-${s.val}%`:s.kind==="sqrt"?`√${s.val}`:s.kind==="pow"?`^${s.val}`:"+0";
+function computeFinalFromInitial(iv,steps){let a=iv;for(const s of steps){if(s.kind==="add")a+=s.val;else if(s.kind==="sub")a-=s.val;else if(s.kind==="mul")a*=s.val;else if(s.kind==="div")a/=s.val;else if(s.kind==="pctAdd")a*=1+s.val/100;else if(s.kind==="pctSub")a*=1-s.val/100;else if(s.kind==="sqrt")a=Math.pow(Math.max(0,a),1/(s.val||2));else if(s.kind==="pow")a=Math.pow(a,s.val||2);}return Math.round(a);}
+const FINAL_TARGET=computeFinalFromInitial(SECRET_INITIAL,threadSteps);
+const LEVELS=[{id:1,title:"REVERSE THREADS",type:"thread",targetAnswer:String(SECRET_INITIAL)},{id:2,title:"SHUFFLE & RECALL",type:"recall",targetAnswer:"52"},...Array.from({length:48},(_,i)=>({id:i+3,title:`LEVEL ${String(i+3).padStart(2,'0')}`,type:"empty",targetAnswer:""}))];
+let currentLevelIndex=0,maxUnlockedIndex=0,currentCanvases=[];const solvedLevels=new Set();
+function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({solved:[...solvedLevels],maxUnlocked:maxUnlockedIndex,current:currentLevelIndex}));}catch(_){}}
+function loadProgress(){try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!raw)return;if(Array.isArray(raw.solved))raw.solved.forEach(n=>solvedLevels.add(n));maxUnlockedIndex=Math.max(0,Math.min(LEVELS.length-1,+raw.maxUnlocked||0));currentLevelIndex=Math.max(0,Math.min(maxUnlockedIndex,+raw.current||0));}catch(_){}}
+const triggerShake=cls=>{chamber.classList.remove('shake-error','shake-success');void chamber.offsetWidth;chamber.classList.add(cls);if(cls==='shake-error'&&navigator.vibrate)navigator.vibrate([90,50,110]);};
+function updateNavButtons(){prevBtn.disabled=currentLevelIndex<=0;nextBtn.disabled=!(solvedLevels.has(currentLevelIndex)&&currentLevelIndex<maxUnlockedIndex&&currentLevelIndex<LEVELS.length-1);}
+function changeLevel(d){const n=currentLevelIndex+d;if(n<0||n>=LEVELS.length||(d>0&&(!solvedLevels.has(currentLevelIndex)||n>maxUnlockedIndex)))return;soundNav();currentLevelIndex=n;saveProgress();renderLevel(n);}
+function drawAntiOcrText(c,t,col,big=false){const ctx=c.getContext('2d'),w=c.width=180,h=c.height=54;ctx.clearRect(0,0,w,h);ctx.font=`${big?'bold 28px':'bold 22px'} "Share Tech Mono",monospace`;ctx.textAlign='center';ctx.textBaseline='middle';const ch=[...t],sw=Math.min(22,152/Math.max(1,ch.length)),sx=w/2-((ch.length-1)*sw)/2;ch.forEach((k,i)=>{const x=sx+i*sw,y=h/2+Math.sin(i*2.4+t.length)*1.2;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(k,x,y);ctx.fillStyle=col;ctx.fillText(k,x,y);});}
+function refreshNodeCanvases(solvedHere){currentCanvases.forEach(({canvas,text,isBig,isFirst})=>drawAntiOcrText(canvas,te
